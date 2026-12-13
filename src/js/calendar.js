@@ -65,6 +65,17 @@ document.head.insertAdjacentHTML("beforeend", weekCSS);
 
 let calCurrentDate = new Date();
 let currentWeekOffset = 0;
+// This array holds our events. We will connect this to Firebase in Phase 4.
+let dummyEvents = [
+    { dayIndex: 0, title: 'NPHY 172', start: '15:00', end: '16:00', color: '#3b82f6' }, 
+    { dayIndex: 0, title: 'ALDE 122', start: '17:00', end: '18:00', color: '#8b5cf6' }, 
+    { dayIndex: 1, title: 'Martial Arts', start: '16:00', end: '17:00', color: '#6b7280' }, 
+    { dayIndex: 1, title: 'GYM MODE', start: '20:00', end: '21:00', color: '#a3e635' }, 
+    { dayIndex: 0, title: 'MTHS 172', start: '08:00', end: '09:00', color: '#22c55e' }, 
+    { dayIndex: 1, title: 'MTHS 171', start: '08:00', end: '09:00', color: '#84cc16' }, 
+    { dayIndex: 1, title: 'APPM 172', start: '09:00', end: '10:00', color: '#ef4444' }, 
+    { dayIndex: 3, title: 'CMPG 172', start: '09:00', end: '10:30', color: '#f59e0b' }  
+];
 
 // ==========================================
 // 1. MONTH VIEW
@@ -397,4 +408,83 @@ window.saveWeekEvent = function() {
     // For now, just close the modal and alert
     document.getElementById('eventEditModal').remove();
     alert("Session updated! (In Phase 4, this will save to Firebase)");
+};
+window.openAddEventModal = function() {
+    // Get the current week's Monday to pre-fill the date
+    const today = new Date();
+    const currentDay = today.getDay() === 0 ? 6 : today.getDay() - 1; 
+    const startOfWeek = new Date(today);
+    startOfWeek.setDate(today.getDate() - currentDay + (currentWeekOffset * 7));
+    
+    // Format as YYYY-MM-DD
+    const defaultDate = startOfWeek.toISOString().split('T')[0];
+
+    const modalHTML = `
+        <div id="eventEditModal" style="display: flex; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: #141414; border: 1px solid #262626; border-radius: 16px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #1f1f1f; padding-bottom: 16px;">
+                    <h3 style="color: #f5f5f5; margin: 0; font-size: 1.1rem;">Add New Session</h3>
+                    <button onclick="document.getElementById('eventEditModal').remove()" style="background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
+                </div>
+                
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Module / Activity</label>
+                    <input type="text" id="addEventTitle" placeholder="e.g. MTHS 172 Study" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                    <div>
+                        <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Date</label>
+                        <input type="date" id="addEventDate" value="${defaultDate}" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                    </div>
+                    <div>
+                        <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Color</label>
+                        <input type="color" id="addEventColor" value="#3b82f6" style="width: 100%; height: 42px; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 4px; cursor: pointer;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                    <div>
+                        <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Start Time</label>
+                        <input type="time" id="addEventStart" value="08:00" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                    </div>
+                    <div>
+                        <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">End Time</label>
+                        <input type="time" id="addEventEnd" value="09:00" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="document.getElementById('eventEditModal').remove()" style="background: #1a1a1a; border: 1px solid #262626; color: #ccc; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+                    <button onclick="saveNewWeekEvent()" style="background: #ff8c00; border: none; color: #fff; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Add to Calendar</button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+};
+
+window.saveNewWeekEvent = function() {
+    const title = document.getElementById('addEventTitle').value;
+    const date = document.getElementById('addEventDate').value;
+    const start = document.getElementById('addEventStart').value;
+    const end = document.getElementById('addEventEnd').value;
+    const color = document.getElementById('addEventColor').value;
+
+    if (!title) {
+        alert("Please enter a module or activity name.");
+        return;
+    }
+
+    // For now, just log the data. In Phase 4, this will push to Firebase.
+    console.log("New Event Data:", { title, date, start, end, color });
+    
+    // Close modal
+    document.getElementById('eventEditModal').remove();
+    
+    // Show a temporary alert so you see it worked
+    alert(`Added: ${title} on ${date} from ${start} to ${end}`);
+    
+    // In a real app, we would call a function here to re-render the calendar with the new data.
 };

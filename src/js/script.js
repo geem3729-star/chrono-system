@@ -29,7 +29,7 @@ window.switchView = function(viewName, el) {
 
 document.getElementById('googleSignInBtn').addEventListener('click', async () => {
     try {
-        await signInWithPopup(auth, provider);
+        await signInWithRedirect(auth, provider);
     } catch (e) {
         if (e.code === 'auth/popup-blocked') alert('Please allow popups for this site, then try again.\n\nSafari: Settings → Safari → Block Pop-ups → OFF');
         else if (e.code === 'auth/popup-closed-by-user') {}
