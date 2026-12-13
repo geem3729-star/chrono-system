@@ -499,5 +499,23 @@ Sign In with Google
 
 <div style="position:fixed; bottom:8px; right:8px; font-size:0.6rem; color:#444; z-index:99999;">v1000</div>
 <script type="module" src="./js/script.js"></script>
+
+<script src="js/offline.js"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(registration => console.log('Service Worker registered! Scope:', registration.scope))
+        .catch(error => console.log('Service Worker registration failed:', error));
+    });
+  }
+</script>
+<script>
+    // Force the week view to load after 2 seconds for testing
+    setTimeout(() => { 
+        if (typeof renderWeekView === 'function') renderWeekView(); 
+    }, 2000);
+</script>
 </body>
 </html>

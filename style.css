@@ -4340,3 +4340,204 @@ body .logout-mini:hover {
 [data-theme="light"] .bottom-quote {
     color: #71717a !important;
 }
+/* ============================================================
+   WEEK VIEW CALENDAR (TIME-BLOCKING) - FIXED LAYOUT
+   ============================================================ */
+
+.week-view-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    background: #0a0a0a;
+    border: 1px solid #1f1f1f;
+    border-radius: 16px;
+    overflow: hidden; /* Keeps it contained */
+}
+
+.week-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #1f1f1f;
+    background: #0a0a0a;
+}
+
+.week-header h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f5f5f5;
+    margin: 0;
+}
+
+.week-toggle-btn {
+    background: #1f1f1f;
+    color: #888;
+    border: 1px solid #262626;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.75rem;
+    transition: 0.2s;
+}
+
+/* THE SCROLLABLE AREA */
+.week-grid-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* STICKY HEADERS (Days) */
+.week-day-headers {
+    display: flex;
+    background: #0a0a0a;
+    border-bottom: 1px solid #1f1f1f;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+/* Empty corner block above time axis */
+.corner-spacer {
+    width: 60px;
+    flex-shrink: 0;
+    border-right: 1px solid #1f1f1f;
+}
+
+/* The 7 day header columns */
+.header-col {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-right: 1px solid #1a1a1a;
+}
+
+.header-col:last-child { border-right: none; }
+
+.header-col.today {
+    color: #ff8c00;
+}
+
+.header-col .date-num {
+    font-size: 1.1rem;
+    font-weight: 800;
+    display: block;
+    color: #f5f5f5;
+    margin-top: 2px;
+}
+
+.header-col.today .date-num {
+    color: #ff8c00;
+}
+
+/* THE MAIN GRID BODY */
+.week-grid-body {
+    display: flex;
+    flex: 1;
+    position: relative;
+}
+
+/* The Time Axis (Left Side) */
+.week-time-axis {
+    width: 60px;
+    flex-shrink: 0;
+    border-right: 1px solid #1f1f1f;
+    background: #0a0a0a;
+}
+
+.time-label {
+    height: 60px;
+    position: relative;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: right;
+    padding-right: 10px;
+    transform: translateY(-8px);
+}
+
+/* The Columns (Mon-Sun) */
+.week-columns {
+    flex: 1;
+    display: flex;
+    position: relative;
+}
+
+/* Individual Day Column */
+.week-day-col {
+    flex: 1;
+    border-right: 1px solid #1a1a1a;
+    position: relative;
+    height: calc(24 * 60px); /* 24 hours * 60px */
+}
+
+.week-day-col:last-child {
+    border-right: none;
+}
+
+/* Horizontal Grid Lines */
+.hour-line {
+    position: absolute;
+    width: 100%;
+    height: 1px;
+    background: #1a1a1a;
+    z-index: 0;
+}
+
+/* Event Blocks */
+.week-event-block {
+    position: absolute;
+    width: 90%;
+    left: 5%;
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #fff;
+    overflow: hidden;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    cursor: pointer;
+    background: linear-gradient(135deg, 
+        color-mix(in srgb, var(--event-color, #ff8c00) 90%, #0a0a0a) 0%, 
+        color-mix(in srgb, var(--event-color, #ff8c00) 60%, #0a0a0a) 100%);
+    border-left: 3px solid var(--event-color, #ff8c00);
+}
+
+.week-event-block .event-time {
+    font-size: 0.6rem;
+    opacity: 0.9;
+    margin-bottom: 2px;
+    font-weight: 700;
+}
+
+/* Current Time Line */
+.current-time-line {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: #ef4444;
+    z-index: 5;
+    left: 0;
+    pointer-events: none;
+}
+
+.current-time-dot {
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 50%;
+    position: absolute;
+    left: -4px;
+    top: -3px;
+}
