@@ -40,12 +40,11 @@ document.getElementById('googleSignInBtn').addEventListener('click', async () =>
 window.handleLogout = async function() {
     if (confirm('Logout?')) await signOut(auth);
 };
-
 onAuthStateChanged(auth, async (user) => {
     const ls = document.getElementById('loadingScreen');
     if (ls) ls.style.display = 'none';
-    if (user) {
-        currentUser = user;
+
+    if (user) {   currentUser = user;
         const name = user.displayName || user.email.split('@')[0];
         try {
             const userRef = ref(db, `allUsers/${user.uid}`);
