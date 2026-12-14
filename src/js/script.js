@@ -1555,5 +1555,16 @@ window.toggleTheme = function() {
     const btn = document.getElementById('themeToggleBtn');
     if (btn) btn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
 };
+// Force Google login to use redirect on mobile
+document.addEventListener('click', (e) => {
+    const el = e.target.closest('button, a');
+    if (el && el.textContent && el.textContent.toLowerCase().includes('sign in with google')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        signInWithRedirect(auth, provider);
+    }
+}, true);
+
+getRedirectResult(auth).catch(err => console.error("Redirect error:", err));
 
 window.forceThemeToggle = window.toggleTheme;
