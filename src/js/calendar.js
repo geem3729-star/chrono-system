@@ -60,7 +60,60 @@ const weekCSS = `
 .fab-btn { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; background: #3b82f6; color: #fff; border: none; border-radius: 50%; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4); transition: 0.2s; z-index: 10; }
 .fab-btn:hover { background: #2563eb; transform: translateY(-2px); }
 </style>
+/* --- MOBILE RESPONSIVE FIX --- */
+@media (max-width: 900px) {
+  .view-toggle-container {
+    justify-content: center !important;
+    padding: 0 0 12px 0 !important;
+  }
+
+  .week-split-layout {
+    flex-direction: column !important;
+    height: auto !important;
+    gap: 12px !important;
+  }
+
+  .week-left-panel,
+  .week-right-panel {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .week-grid-scroll-area {
+    max-height: 60vh !important;
+    overflow: auto !important;
+  }
+
+  .week-day-headers,
+  .week-grid-body {
+    min-width: 620px !important;
+  }
+
+  .week-right-panel {
+    min-height: 260px !important;
+  }
+
+  .fab-btn {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.6rem !important;
+    bottom: 16px !important;
+    right: 16px !important;
+  }
+
+  .calendar-layout {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .calendar-left,
+  .calendar-right {
+    width: 100% !important;
+  }
+}
 `;
+
 document.head.insertAdjacentHTML("beforeend", weekCSS);
 
 let calCurrentDate = new Date();
