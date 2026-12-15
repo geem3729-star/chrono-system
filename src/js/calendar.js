@@ -37,10 +37,10 @@ const weekCSS = `
 .week-day-col.today-col { background: rgba(59, 130, 246, 0.05); }
 
 .hour-line { position: absolute; width: 100%; height: 1px; background: #1f1f1f; z-index: 0; }
-.week-event-block { position: absolute; width: 96%; left: 2%; border-radius: 6px; padding: 6px; font-size: 0.75rem; font-weight: 600; color: #fff; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.4); background: linear-gradient(135deg, color-mix(in srgb, var(--event-color, #3b82f6) 85%, #0a0a0a) 0%, color-mix(in srgb, var(--event-color, #3b82f6) 50%, #0a0a0a) 100%); border-left: 3px solid var(--event-color, #3b82f6); cursor: pointer; transition: 0.1s; }
+.week-event-block { position: absolute; width: 96%; left: 2%; border-radius: 6px; padding: 6px; font-size: 0.75rem; font-weight: 600; color: #fff; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.4); background: linear-gradient(135deg, color-mix(in srgb, var(--event-color, #3b82f6) 85%, #0a0a0a) 0%, color-mix(in srgb, var(--event-color, #3b82f6) 50%, #0a0a0a) 100%); border-left: 3px solid var(--event-color, #3b82f6); cursor: pointer; transition: 0.1s; overflow: hidden; }
 .week-event-block:hover { transform: scale(1.02); z-index: 5; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
 .week-event-block .event-time { font-size: 0.65rem; opacity: 0.85; margin-bottom: 2px; font-weight: 700; }
-.current-time-line { position: absolute; width: 100%; height: 2px; background: #ef4444; z-index: 5; left: 0; }
+.current-time-line { position: absolute; width: 100%; height: 2px; background: #ef4444; z-index: 5; left: 0; pointer-events: none; }
 .current-time-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; position: absolute; left: -4px; top: -3px; }
 
 /* --- RIGHT PANEL: EVENTS SIDEBAR --- */
@@ -52,14 +52,14 @@ const weekCSS = `
 /* The 3D Binder Icon */
 .empty-state-icon { width: 100px; height: 100px; background: #e5e7eb; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
 .empty-state-icon::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 18px; background: #a8876a; border-radius: 12px 12px 0 0; z-index: 1; }
-.empty-state-icon::after { content: ''; position: absolute; top: 12px; left: 10px; width: 80px; height: 2px; background: rgba(0,0,0,0.1); z-index: 2; } 
+.empty-state-icon::after { content: ''; position: absolute; top: 12px; left: 10px; width: 80px; height: 2px; background: rgba(0,0,0,0.1); z-index: 2; }
 .checkmark-svg { width: 50px; height: 50px; color: #ef4444; position: relative; z-index: 2; margin-top: 10px; }
 .empty-state-text { color: #888; font-size: 1rem; font-weight: 600; }
 
 /* Floating Action Button */
 .fab-btn { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; background: #3b82f6; color: #fff; border: none; border-radius: 50%; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4); transition: 0.2s; z-index: 10; }
 .fab-btn:hover { background: #2563eb; transform: translateY(-2px); }
-</style>
+
 /* --- MOBILE RESPONSIVE FIX --- */
 @media (max-width: 900px) {
   .view-toggle-container {
@@ -112,29 +112,31 @@ const weekCSS = `
     width: 100% !important;
   }
 }
+</style>
 `;
 
 document.head.insertAdjacentHTML("beforeend", weekCSS);
 
 let calCurrentDate = new Date();
 let currentWeekOffset = 0;
-// This array holds our events. We will connect this to Firebase in Phase 4.
+
+// Global week events
 let dummyEvents = [
-    { dayIndex: 0, title: 'NPHY 172', start: '15:00', end: '16:00', color: '#3b82f6' }, 
-    { dayIndex: 0, title: 'ALDE 122', start: '17:00', end: '18:00', color: '#8b5cf6' }, 
-    { dayIndex: 1, title: 'Martial Arts', start: '16:00', end: '17:00', color: '#6b7280' }, 
-    { dayIndex: 1, title: 'GYM MODE', start: '20:00', end: '21:00', color: '#a3e635' }, 
-    { dayIndex: 0, title: 'MTHS 172', start: '08:00', end: '09:00', color: '#22c55e' }, 
-    { dayIndex: 1, title: 'MTHS 171', start: '08:00', end: '09:00', color: '#84cc16' }, 
-    { dayIndex: 1, title: 'APPM 172', start: '09:00', end: '10:00', color: '#ef4444' }, 
-    { dayIndex: 3, title: 'CMPG 172', start: '09:00', end: '10:30', color: '#f59e0b' }  
+    { dayIndex: 0, title: 'NPHY 172', start: '15:00', end: '16:00', color: '#3b82f6' },
+    { dayIndex: 0, title: 'ALDE 122', start: '17:00', end: '18:00', color: '#8b5cf6' },
+    { dayIndex: 1, title: 'Martial Arts', start: '16:00', end: '17:00', color: '#6b7280' },
+    { dayIndex: 1, title: 'GYM MODE', start: '20:00', end: '21:00', color: '#a3e635' },
+    { dayIndex: 0, title: 'MTHS 172', start: '08:00', end: '09:00', color: '#22c55e' },
+    { dayIndex: 1, title: 'MTHS 171', start: '08:00', end: '09:00', color: '#84cc16' },
+    { dayIndex: 1, title: 'APPM 172', start: '09:00', end: '10:00', color: '#ef4444' },
+    { dayIndex: 3, title: 'CMPG 172', start: '09:00', end: '10:30', color: '#f59e0b' }
 ];
 
 // ==========================================
 // 1. MONTH VIEW
 // ==========================================
 export function renderSchoolCalendar() {
-    const events = window.appEvents || []; 
+    const events = window.appEvents || [];
     const container = document.getElementById('view-school-calendar');
     if (!container) return;
 
@@ -160,7 +162,7 @@ export function renderSchoolCalendar() {
             <h2>${monthNames[month]} ${year}</h2>
             <button class="cal-nav-btn" onclick="changeSchoolMonth(1)">›</button>
         </div>
-        
+
         <div class="cal-grid">
             <div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div>
             <div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div>
@@ -172,7 +174,7 @@ export function renderSchoolCalendar() {
 
     for (let d = 1; d <= daysInMonth; d++) {
         const isToday = d === now.getDate() && month === now.getMonth() && year === now.getFullYear();
-        
+
         const dayEvents = events.filter(e => {
             if (!e.deadline) return false;
             const eDate = new Date(e.deadline);
@@ -186,7 +188,7 @@ export function renderSchoolCalendar() {
             const upcomingEv = dayEvents.find(e => new Date(e.deadline) >= new Date(now.getFullYear(), now.getMonth(), now.getDate()));
             const targetEvent = upcomingEv || dayEvents[0];
             const isAssessment = /test|exam|quiz|assessment/i.test(targetEvent.title || '') || (targetEvent.module && targetEvent.module !== 'General');
-            
+
             const eventColor = isAssessment ? '#ef4444' : (targetEvent.color || '#ff8c00');
             const borderWidth = isAssessment ? '3px' : '2px';
 
@@ -226,7 +228,7 @@ export function renderSchoolCalendar() {
             const dateStr = d.toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
             const isAssessment = /test|exam|quiz|assessment/i.test(e.title || '') || (e.module && e.module !== 'General');
             const eventColor = isAssessment ? '#ef4444' : (e.color || '#ff8c00');
-            
+
             listHTML += `
                 <div class="cal-event-row" style="border-left: 3px solid ${eventColor}; padding-left: 10px;">
                     <div class="cal-event-date" style="font-size: 0.8rem; color: #888;">${dateStr}</div>
@@ -256,11 +258,11 @@ export function renderWeekView() {
     if (!container) return;
 
     const today = new Date();
-    const currentDay = today.getDay() === 0 ? 6 : today.getDay() - 1; 
-    
+    const currentDay = today.getDay() === 0 ? 6 : today.getDay() - 1;
+
     const startOfWeek = new Date(today);
     startOfWeek.setDate(today.getDate() - currentDay + (currentWeekOffset * 7));
-    
+
     const endOfWeek = new Date(startOfWeek);
     endOfWeek.setDate(startOfWeek.getDate() + 6);
 
@@ -271,17 +273,6 @@ export function renderWeekView() {
     for (let i = 0; i < 24; i++) {
         timeAxisHTML += `<div class="time-label">${String(i).padStart(2, '0')}:00</div>`;
     }
-
-    const dummyEvents = [
-        { dayIndex: 0, title: 'NPHY 172', start: '15:00', end: '16:00', color: '#3b82f6' }, 
-        { dayIndex: 0, title: 'ALDE 122', start: '17:00', end: '18:00', color: '#8b5cf6' }, 
-        { dayIndex: 1, title: 'Martial Arts', start: '16:00', end: '17:00', color: '#6b7280' }, 
-        { dayIndex: 1, title: 'GYM MODE', start: '20:00', end: '21:00', color: '#a3e635' }, 
-        { dayIndex: 0, title: 'MTHS 172', start: '08:00', end: '09:00', color: '#22c55e' }, 
-        { dayIndex: 1, title: 'MTHS 171', start: '08:00', end: '09:00', color: '#84cc16' }, 
-        { dayIndex: 1, title: 'APPM 172', start: '09:00', end: '10:00', color: '#ef4444' }, 
-        { dayIndex: 3, title: 'CMPG 172', start: '09:00', end: '10:30', color: '#f59e0b' }  
-    ];
 
     let columnsHTML = '';
     let headersHTML = `<div class="corner-spacer"></div>`;
@@ -305,16 +296,16 @@ export function renderWeekView() {
         }
 
         const dayEvents = dummyEvents.filter(e => e.dayIndex === d);
-        dayEvents.forEach(e => {
+        dayEvents.forEach((e, index) => {
             const startHour = parseInt(e.start.split(':')[0]);
             const startMin = parseInt(e.start.split(':')[1] || 0);
             const endHour = parseInt(e.end.split(':')[0]);
             const endMin = parseInt(e.end.split(':')[1] || 0);
-            
+
             const topPx = (startHour * 60) + startMin;
             const durationPx = ((endHour * 60) + endMin) - topPx;
 
-                    eventsInDay += `
+            eventsInDay += `
                 <div class="week-event-block" style="top: ${topPx}px; height: ${durationPx}px; --event-color: ${e.color};" onclick="window.editWeekEvent('${e.title}', '${e.start} - ${e.end}')">
                     <div class="event-time">${e.start} - ${e.end}</div>
                     <div>${e.title}</div>
@@ -357,7 +348,7 @@ export function renderWeekView() {
                         <button class="nav-arrow" id="btn-next-week">›</button>
                     </div>
                 </div>
-                
+
                 <div class="week-grid-scroll-area" id="week-scroll-container">
                     <div class="week-day-headers">
                         ${headersHTML}
@@ -386,8 +377,8 @@ export function renderWeekView() {
                     </div>
                     <div class="empty-state-text">No pending event</div>
                 </div>
-                
-                <button class="fab-btn" title="Add Event">+</button>
+
+                <button class="fab-btn" title="Add Event" onclick="window.openAddEventModal()">+</button>
             </div>
         </div>
     `;
@@ -395,7 +386,7 @@ export function renderWeekView() {
     setTimeout(() => {
         const scrollContainer = document.getElementById('week-scroll-container');
         if (scrollContainer) {
-            scrollContainer.scrollTop = 7 * 60; 
+            scrollContainer.scrollTop = 7 * 60;
         }
     }, 50);
 
@@ -413,20 +404,24 @@ window.changeSchoolMonth = function(dir) {
 
 window.changeWeek = function(dir) {
     currentWeekOffset += dir;
-    renderWeekView(); 
+    renderWeekView();
 };
 
 export function renderCalendar() {
-    renderSchoolCalendar(); 
+    renderSchoolCalendar();
 }
 
 window.renderSchoolCalendar = renderSchoolCalendar;
 window.renderWeekView = renderWeekView;
+
 // ==========================================
 // 4. EDIT MODAL LOGIC
 // ==========================================
 window.editWeekEvent = function(title, timeRange) {
-    // Create the modal HTML dynamically
+    const parts = timeRange.split(' - ');
+    const startVal = parts[0] || '08:00';
+    const endVal = parts[1] || '09:00';
+
     const modalHTML = `
         <div id="eventEditModal" style="display: flex; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
             <div style="background: #141414; border: 1px solid #262626; border-radius: 16px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
@@ -434,42 +429,55 @@ window.editWeekEvent = function(title, timeRange) {
                     <h3 style="color: #f5f5f5; margin: 0; font-size: 1.1rem;">Edit Session</h3>
                     <button onclick="document.getElementById('eventEditModal').remove()" style="background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
                 </div>
-                
+
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Module / Activity</label>
                     <input type="text" id="editEventTitle" value="${title}" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
                 </div>
 
-                <div style="margin-bottom: 24px;">
-                    <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Time</label>
-                    <input type="text" id="editEventTime" value="${timeRange}" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                    <div>
+                        <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Start</label>
+                        <input type="time" id="editEventStart" value="${startVal}" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                    </div>
+                    <div>
+                        <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">End</label>
+                        <input type="time" id="editEventEnd" value="${endVal}" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
+                    </div>
                 </div>
 
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
                     <button onclick="document.getElementById('eventEditModal').remove()" style="background: #1a1a1a; border: 1px solid #262626; color: #ccc; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
-                    <button onclick="saveWeekEvent()" style="background: #ff8c00; border: none; color: #fff; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Save Changes</button>
+                    <button onclick="window.saveWeekEvent('${title}', '${startVal}', '${endVal}')" style="background: #ff8c00; border: none; color: #fff; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Save Changes</button>
                 </div>
             </div>
         </div>
     `;
-    
-    // Inject the modal into the body
+
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 };
 
-window.saveWeekEvent = function() {
-    // For now, just close the modal and alert
+window.saveWeekEvent = function(oldTitle, oldStart, oldEnd) {
+    const newTitle = document.getElementById('editEventTitle').value;
+    const newStart = document.getElementById('editEventStart').value;
+    const newEnd = document.getElementById('editEventEnd').value;
+
+    const ev = dummyEvents.find(e => e.title === oldTitle && e.start === oldStart && e.end === oldEnd);
+    if (ev) {
+        ev.title = newTitle || ev.title;
+        ev.start = newStart || ev.start;
+        ev.end = newEnd || ev.end;
+    }
+
     document.getElementById('eventEditModal').remove();
-    alert("Session updated! (In Phase 4, this will save to Firebase)");
+    renderWeekView();
 };
+
 window.openAddEventModal = function() {
-    // Get the current week's Monday to pre-fill the date
     const today = new Date();
-    const currentDay = today.getDay() === 0 ? 6 : today.getDay() - 1; 
+    const currentDay = today.getDay() === 0 ? 6 : today.getDay() - 1;
     const startOfWeek = new Date(today);
     startOfWeek.setDate(today.getDate() - currentDay + (currentWeekOffset * 7));
-    
-    // Format as YYYY-MM-DD
     const defaultDate = startOfWeek.toISOString().split('T')[0];
 
     const modalHTML = `
@@ -479,7 +487,7 @@ window.openAddEventModal = function() {
                     <h3 style="color: #f5f5f5; margin: 0; font-size: 1.1rem;">Add New Session</h3>
                     <button onclick="document.getElementById('eventEditModal').remove()" style="background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
                 </div>
-                
+
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; color: #888; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Module / Activity</label>
                     <input type="text" id="addEventTitle" placeholder="e.g. MTHS 172 Study" style="width: 100%; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; padding: 10px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;">
@@ -509,18 +517,18 @@ window.openAddEventModal = function() {
 
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
                     <button onclick="document.getElementById('eventEditModal').remove()" style="background: #1a1a1a; border: 1px solid #262626; color: #ccc; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
-                    <button onclick="saveNewWeekEvent()" style="background: #ff8c00; border: none; color: #fff; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Add to Calendar</button>
+                    <button onclick="window.saveNewWeekEvent()" style="background: #ff8c00; border: none; color: #fff; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Add to Calendar</button>
                 </div>
             </div>
         </div>
     `;
-    
+
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 };
 
 window.saveNewWeekEvent = function() {
     const title = document.getElementById('addEventTitle').value;
-    const date = document.getElementById('addEventDate').value;
+    const dateStr = document.getElementById('addEventDate').value;
     const start = document.getElementById('addEventStart').value;
     const end = document.getElementById('addEventEnd').value;
     const color = document.getElementById('addEventColor').value;
@@ -530,14 +538,18 @@ window.saveNewWeekEvent = function() {
         return;
     }
 
-    // For now, just log the data. In Phase 4, this will push to Firebase.
-    console.log("New Event Data:", { title, date, start, end, color });
-    
-    // Close modal
+    const parts = dateStr.split('-').map(Number);
+    const selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    const dayIndex = selectedDate.getDay() === 0 ? 6 : selectedDate.getDay() - 1;
+
+    dummyEvents.push({
+        dayIndex: dayIndex,
+        title: title,
+        start: start,
+        end: end,
+        color: color
+    });
+
     document.getElementById('eventEditModal').remove();
-    
-    // Show a temporary alert so you see it worked
-    alert(`Added: ${title} on ${date} from ${start} to ${end}`);
-    
-    // In a real app, we would call a function here to re-render the calendar with the new data.
+    renderWeekView();
 };
