@@ -299,14 +299,111 @@ body {
     display: none;
 }
 
-/* Mobile */
 @media (max-width: 900px) {
-    .topbar {
-        padding: 6px 14px;
-        height: 44px;
-    }
+  /* Toggle centered */
+  .view-toggle-container {
+    justify-content: center !important;
+    padding: 0 0 10px 0 !important;
+  }
+
+  .week-split-layout {
+    flex-direction: column !important;
+    height: auto !important;
+    gap: 10px !important;
+  }
+
+  .week-header,
+.week-day-headers,
+.week-time-axis {
+  background: #ffffff !important;
 }
 
+  .week-header {
+    padding: 10px 12px !important;
+  }
+
+  .week-date-range {
+    font-size: 0.95rem !important;
+    min-width: 100px !important;
+  }
+
+  /* Fit all 7 days without horizontal scroll */
+  .week-grid-scroll-area {
+    max-height: 68vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .week-day-headers {
+    display: grid !important;
+    grid-template-columns: 42px repeat(7, 1fr) !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .corner-spacer {
+    width: 42px !important;
+    min-width: 42px !important;
+  }
+
+  .header-col {
+    font-size: 0.58rem !important;
+    padding: 6px 0 !important;
+  }
+
+  .header-col .date-num {
+    font-size: 0.95rem !important;
+  }
+
+  .week-grid-body {
+    display: grid !important;
+    grid-template-columns: 42px 1fr !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .week-time-axis {
+    width: 42px !important;
+    min-width: 42px !important;
+  }
+
+  .time-label {
+    font-size: 0.55rem !important;
+    padding-right: 4px !important;
+  }
+
+  .week-columns {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .week-day-col {
+    min-width: 0 !important;
+  }
+
+  .week-event-block {
+    padding: 2px 3px !important;
+    font-size: 0.52rem !important;
+  }
+
+  .week-event-block .event-time {
+    font-size: 0.46rem !important;
+  }
+
+  .week-right-panel {
+    min-height: 200px !important;
+  }
+
+  .fab-btn {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 1.5rem !important;
+    bottom: 12px !important;
+    right: 12px !important;
+  }
+}
 /* Hamburger - always visible */
 .mobile-menu-btn {
     display: flex;
@@ -4540,4 +4637,46 @@ body .logout-mini:hover {
     position: absolute;
     left: -4px;
     top: -3px;
+}
+@media (max-width: 900px) {
+  .week-left-panel,
+  .week-right-panel {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+  }
+
+  .week-header,
+  .week-day-headers,
+  .week-time-axis {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+  }
+
+  .week-day-col {
+    background: #ffffff !important;
+    border-color: #f1f5f9 !important;
+  }
+
+  .week-day-col:nth-child(even) {
+    background: #fafafa !important;
+  }
+
+  .week-day-col.today-col {
+    background: #e8f3ff !important;
+  }
+
+  .hour-line {
+    background: #e5e7eb !important;
+  }
+
+  .header-col,
+  .time-label,
+  .week-date-range {
+    color: #111827 !important;
+  }
+
+  .header-col.today,
+  .header-col.today .date-num {
+    color: #1d4ed8 !important;
+  }
 }

@@ -1,116 +1,120 @@
-// Inject Week View CSS directly into the document head
 const weekCSS = `
 <style>
-/* --- TOP TOGGLE (Week / Calendar) --- */
+/* DARK MODE DEFAULT (OLD BLACK) */
+.week-split-layout, .calendar-layout {
+  --wv-bg: #0a0a0a;
+  --wv-panel: #0f0f0f;
+  --wv-panel-alt: #111111;
+  --wv-border: #1f1f1f;
+  --wv-text: #f5f5f5;
+  --wv-muted: #888888;
+  --wv-time: #666666;
+  --wv-today-col: rgba(59, 130, 246, 0.08);
+  --wv-today-text: #ef4444;
+  --wv-header-bg: #0a0a0a;
+  --wv-right-bg: #1e3a52;
+  --wv-right-text: #ffffff;
+  --wv-right-sub: #9ca3af;
+  --wv-empty-box: #e5e7eb;
+  --wv-empty-text: #888888;
+}
+
+/* LIGHT MODE WHEN SUN/MOON SWITCH SETS data-theme="light" */
+html[data-theme="light"] .week-split-layout,
+html[data-theme="light"] .calendar-layout {
+  --wv-bg: #ffffff;
+  --wv-panel: #ffffff;
+  --wv-panel-alt: #fafafa;
+  --wv-border: #e5e7eb;
+  --wv-text: #111827;
+  --wv-muted: #6b7280;
+  --wv-time: #6b7280;
+  --wv-today-col: #e8f3ff;
+  --wv-today-text: #1d4ed8;
+  --wv-header-bg: #ffffff;
+  --wv-right-bg: #e0f2fe;
+  --wv-right-text: #0c4a6e;
+  --wv-right-sub: #475569;
+  --wv-empty-box: #f3f4f6;
+  --wv-empty-text: #6b7280;
+}
+
 .view-toggle-container { display: flex; justify-content: flex-end; padding: 0 24px 16px 0; margin-top: -10px; }
 .view-toggle { display: flex; background: #141414; border: 1px solid #1f1f1f; border-radius: 8px; padding: 4px; gap: 4px; }
 .toggle-btn { background: transparent; border: none; color: #888; font-weight: 600; font-size: 0.85rem; cursor: pointer; padding: 6px 16px; border-radius: 6px; transition: 0.2s; }
 .toggle-btn:hover { color: #ccc; }
 .toggle-btn.active { background: #ff8c00; color: #fff; }
 
-/* --- SPLIT VIEW LAYOUT --- */
-.week-split-layout { display: flex !important; gap: 16px; height: calc(100vh - 160px) !important; width: 100%; }
-.week-left-panel { flex: 2; display: flex; flex-direction: column; background: #0a0a0a; border: 1px solid #1f1f1f; border-radius: 16px; overflow: hidden; position: relative; }
-.week-right-panel { flex: 1; min-width: 340px; display: flex; flex-direction: column; background: #0a0a0a; border: 1px solid #1f1f1f; border-radius: 16px; overflow: hidden; position: relative; }
+html[data-theme="light"] .view-toggle { background: #f3f4f6; border-color: #d1d5db; }
+html[data-theme="light"] .toggle-btn { color: #4b5563; }
 
-/* --- LEFT PANEL: CALENDAR GRID --- */
-.week-header { display: flex !important; justify-content: center; align-items: center; padding: 16px 24px; border-bottom: 1px solid #1f1f1f; background: #0a0a0a; position: relative; }
+.week-split-layout { display: flex !important; gap: 16px; height: calc(100vh - 160px) !important; width: 100%; }
+.week-left-panel { flex: 2; display: flex; flex-direction: column; background: var(--wv-panel) !important; border: 1px solid var(--wv-border) !important; border-radius: 16px; overflow: hidden; position: relative; }
+.week-right-panel { flex: 1; min-width: 340px; display: flex; flex-direction: column; background: var(--wv-panel) !important; border: 1px solid var(--wv-border) !important; border-radius: 16px; overflow: hidden; position: relative; }
+
+.week-header { display: flex !important; justify-content: center; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--wv-border) !important; background: var(--wv-header-bg) !important; }
 .week-header-left { display: flex; align-items: center; gap: 24px; }
-.week-date-range { color: #f5f5f5; font-size: 1.1rem; font-weight: 700; min-width: 120px; text-align: center; }
-.nav-arrow { background: #1a1a1a; border: 1px solid #262626; color: #f5f5f5; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: 0.2s; }
-.nav-arrow:hover { background: #262626; }
+.week-date-range { color: var(--wv-text) !important; font-size: 1.1rem; font-weight: 700; min-width: 120px; text-align: center; }
+.nav-arrow { background: var(--wv-panel-alt) !important; border: 1px solid var(--wv-border) !important; color: var(--wv-text) !important; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
 
 .week-grid-scroll-area { flex: 1 !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; }
-.week-day-headers { display: flex !important; flex-direction: row !important; background: #0a0a0a; border-bottom: 1px solid #1f1f1f; position: sticky; top: 0; z-index: 10; flex-shrink: 0; }
-.corner-spacer { width: 60px !important; min-width: 60px !important; flex-shrink: 0; border-right: 1px solid #1f1f1f; }
-.header-col { flex: 1 !important; text-align: center; padding: 12px 0; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; border-right: 1px solid #1f1f1f; }
-.header-col .date-num { font-size: 1.2rem; font-weight: 800; display: block; color: #f5f5f5; margin-top: 4px; }
-.header-col.today { color: #ef4444; }
-.header-col.today .date-num { color: #ef4444; }
+.week-day-headers { display: flex !important; flex-direction: row !important; background: var(--wv-header-bg) !important; border-bottom: 1px solid var(--wv-border) !important; position: sticky; top: 0; z-index: 10; flex-shrink: 0; }
+.corner-spacer { width: 60px !important; min-width: 60px !important; flex-shrink: 0; border-right: 1px solid var(--wv-border) !important; background: var(--wv-header-bg) !important; }
+.header-col { flex: 1 !important; text-align: center; padding: 12px 0; font-size: 0.75rem; font-weight: 700; color: var(--wv-muted) !important; text-transform: uppercase; border-right: 1px solid var(--wv-border) !important; }
+.header-col .date-num { font-size: 1.2rem; font-weight: 800; display: block; color: var(--wv-text) !important; margin-top: 4px; }
+.header-col.today, .header-col.today .date-num { color: var(--wv-today-text) !important; }
 
 .week-grid-body { display: flex !important; flex-direction: row !important; flex: 1; position: relative; }
-.week-time-axis { width: 60px !important; min-width: 60px !important; flex-shrink: 0; border-right: 1px solid #1f1f1f; background: #0a0a0a; }
-.time-label { height: 60px; position: relative; color: #555; font-size: 0.7rem; text-align: right; padding-right: 10px; transform: translateY(-8px); }
+.week-time-axis { width: 60px !important; min-width: 60px !important; flex-shrink: 0; border-right: 1px solid var(--wv-border) !important; background: var(--wv-header-bg) !important; }
+.time-label { height: 60px; position: relative; color: var(--wv-time) !important; font-size: 0.7rem; text-align: right; padding-right: 10px; transform: translateY(-8px); }
 .week-columns { flex: 1 !important; display: flex !important; flex-direction: row !important; position: relative; }
-.week-day-col { flex: 1 !important; border-right: 1px solid #1f1f1f; position: relative; height: calc(24 * 60px) !important; background: #0f0f0f; }
-.week-day-col:nth-child(even) { background: #111; }
-.week-day-col.today-col { background: rgba(59, 130, 246, 0.05); }
+.week-day-col { flex: 1 !important; border-right: 1px solid var(--wv-border) !important; position: relative; height: calc(24 * 60px) !important; background: var(--wv-panel) !important; }
+.week-day-col:nth-child(even) { background: var(--wv-panel-alt) !important; }
+.week-day-col.today-col { background: var(--wv-today-col) !important; }
 
-.hour-line { position: absolute; width: 100%; height: 1px; background: #1f1f1f; z-index: 0; }
-.week-event-block { position: absolute; width: 96%; left: 2%; border-radius: 6px; padding: 6px; font-size: 0.75rem; font-weight: 600; color: #fff; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.4); background: linear-gradient(135deg, color-mix(in srgb, var(--event-color, #3b82f6) 85%, #0a0a0a) 0%, color-mix(in srgb, var(--event-color, #3b82f6) 50%, #0a0a0a) 100%); border-left: 3px solid var(--event-color, #3b82f6); cursor: pointer; transition: 0.1s; overflow: hidden; }
-.week-event-block:hover { transform: scale(1.02); z-index: 5; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+.hour-line { position: absolute; width: 100%; height: 1px; background: var(--wv-border) !important; z-index: 0; }
+.week-event-block { position: absolute; width: 96%; left: 2%; border-radius: 6px; padding: 6px; font-size: 0.75rem; font-weight: 600; color: #fff; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.25); background: linear-gradient(135deg, color-mix(in srgb, var(--event-color, #3b82f6) 85%, #0a0a0a) 0%, color-mix(in srgb, var(--event-color, #3b82f6) 50%, #0a0a0a) 100%); border-left: 3px solid var(--event-color, #3b82f6); cursor: pointer; overflow: hidden; }
 .week-event-block .event-time { font-size: 0.65rem; opacity: 0.85; margin-bottom: 2px; font-weight: 700; }
 .current-time-line { position: absolute; width: 100%; height: 2px; background: #ef4444; z-index: 5; left: 0; pointer-events: none; }
 .current-time-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; position: absolute; left: -4px; top: -3px; }
 
-/* --- RIGHT PANEL: EVENTS SIDEBAR --- */
-.right-panel-header { background: #1e3a52; padding: 24px; color: #fff; border-bottom: 1px solid #1f1f1f; }
+.right-panel-header { background: var(--wv-right-bg) !important; padding: 24px; color: var(--wv-right-text) !important; border-bottom: 1px solid var(--wv-border) !important; }
 .right-panel-header h3 { margin: 0; font-size: 1.2rem; font-weight: 600; }
-.right-panel-header p { margin: 4px 0 0 0; font-size: 0.8rem; color: #9ca3af; }
+.right-panel-header p { margin: 4px 0 0 0; font-size: 0.8rem; color: var(--wv-right-sub) !important; }
 .right-panel-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
 
-/* The 3D Binder Icon */
-.empty-state-icon { width: 100px; height: 100px; background: #e5e7eb; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+.empty-state-icon { width: 100px; height: 100px; background: var(--wv-empty-box) !important; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; }
 .empty-state-icon::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 18px; background: #a8876a; border-radius: 12px 12px 0 0; z-index: 1; }
-.empty-state-icon::after { content: ''; position: absolute; top: 12px; left: 10px; width: 80px; height: 2px; background: rgba(0,0,0,0.1); z-index: 2; }
 .checkmark-svg { width: 50px; height: 50px; color: #ef4444; position: relative; z-index: 2; margin-top: 10px; }
-.empty-state-text { color: #888; font-size: 1rem; font-weight: 600; }
+.empty-state-text { color: var(--wv-empty-text) !important; font-size: 1rem; font-weight: 600; }
 
-/* Floating Action Button */
-.fab-btn { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; background: #3b82f6; color: #fff; border: none; border-radius: 50%; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4); transition: 0.2s; z-index: 10; }
-.fab-btn:hover { background: #2563eb; transform: translateY(-2px); }
+.fab-btn { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; background: #3b82f6; color: #fff; border: none; border-radius: 50%; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; }
 
-/* --- MOBILE RESPONSIVE FIX --- */
+/* HIDE QUOTE TEXT "An accompaniment for life." ON CALENDAR */
+.golden-focus, .floating-quote, #quoteBanner { display: none !important; }
+
 @media (max-width: 900px) {
-  .view-toggle-container {
-    justify-content: center !important;
-    padding: 0 0 12px 0 !important;
-  }
+  .view-toggle-container { justify-content: center !important; padding: 0 0 10px 0 !important; margin-top: 0 !important; }
+  .week-split-layout { flex-direction: column !important; height: auto !important; gap: 10px !important; }
+  .week-left-panel, .week-right-panel { flex: none !important; width: 100% !important; min-width: 0 !important; border-radius: 12px !important; }
+  .week-header { padding: 10px 12px !important; }
+  .week-date-range { font-size: 0.95rem !important; min-width: 100px !important; }
+  .week-grid-scroll-area { max-height: 65vh !important; overflow-y: auto !important; overflow-x: hidden !important; }
 
-  .week-split-layout {
-    flex-direction: column !important;
-    height: auto !important;
-    gap: 12px !important;
-  }
+  .week-day-headers { display: grid !important; grid-template-columns: 42px repeat(7, 1fr) !important; min-width: 0 !important; width: 100% !important; }
+  .corner-spacer { width: 42px !important; min-width: 42px !important; }
+  .header-col { font-size: 0.58rem !important; padding: 6px 0 !important; }
+  .header-col .date-num { font-size: 0.95rem !important; }
 
-  .week-left-panel,
-  .week-right-panel {
-    flex: none !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  .week-grid-scroll-area {
-    max-height: 60vh !important;
-    overflow: auto !important;
-  }
-
-  .week-day-headers,
-  .week-grid-body {
-    min-width: 620px !important;
-  }
-
-  .week-right-panel {
-    min-height: 260px !important;
-  }
-
-  .fab-btn {
-    width: 48px !important;
-    height: 48px !important;
-    font-size: 1.6rem !important;
-    bottom: 16px !important;
-    right: 16px !important;
-  }
-
-  .calendar-layout {
-    flex-direction: column !important;
-    gap: 12px !important;
-  }
-
-  .calendar-left,
-  .calendar-right {
-    width: 100% !important;
-  }
+  .week-grid-body { display: grid !important; grid-template-columns: 42px 1fr !important; min-width: 0 !important; width: 100% !important; }
+  .week-time-axis { width: 42px !important; min-width: 42px !important; }
+  .time-label { font-size: 0.55rem !important; padding-right: 4px !important; }
+  .week-columns { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; min-width: 0 !important; width: 100% !important; }
+  .week-day-col { min-width: 0 !important; }
+  .week-event-block { padding: 2px 3px !important; font-size: 0.52rem !important; }
+  .week-event-block .event-time { font-size: 0.46rem !important; }
+  .week-right-panel { min-height: 200px !important; }
+  .fab-btn { width: 44px !important; height: 44px !important; font-size: 1.5rem !important; bottom: 12px !important; right: 12px !important; }
 }
 </style>
 `;
