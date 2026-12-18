@@ -1555,16 +1555,53 @@ window.toggleTheme = function() {
     const btn = document.getElementById('themeToggleBtn');
     if (btn) btn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
 };
-// Force Google login to use redirect on mobile
-document.addEventListener('click', (e) => {
-    const el = e.target.closest('button, a');
-    if (el && el.textContent && el.textContent.toLowerCase().includes('sign in with google')) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        signInWithRedirect(auth, provider);
-    }
-}, true);
 
 getRedirectResult(auth).catch(err => console.error("Redirect error:", err));
 
 window.forceThemeToggle = window.toggleTheme;
+
+// ============================================
+// CLEAN GOOGLE LOGIN (Popup first, Redirect fallback)
+// ============================================
+let _loginInProgress = false;
+
+document.addEventListener('click', async (e) => {
+    const el = e.target.closest('button, a');
+    if (!el) return;
+    const txt = (el.textContent || '').toLowerCase();
+    if (txt.includes('sign in with google') || txt.includes('signin with google')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (_loginInProgress) return;
+        _loginInProgress = true;
+
+        try {
+            // Popup works reliably on Brave, desktop Chrome, and most mobile browsers
+            await signInWithPopup(auth, provider);
+        } catch (err) {
+            console.warn('Popup login failed:', err);
+            const code = err && err.code ? err.code : '';
+            if (
+                code === 'auth/popup-blocked' ||
+                code === 'auth/cancelled-popup-request' ||
+                code === 'auth/operation-not-supported-in-this-environment'
+            ) {
+                try {
+                    await signInWithRedirect(auth, provider);
+                } catch (err2) {
+                    alert('Login failed: ' + (err2.message || err2.code));
+                }
+            } else {
+                alert('Login failed: ' + (err.message || code));
+            }
+        } finally {
+            _loginInProgress = false;
+        }
+    }
+}, true);
+
+// Handle return from redirect only when redirect was used
+getRedirectResult(auth).catch((err) => {
+    console.error('Redirect login error:', err);
+});
