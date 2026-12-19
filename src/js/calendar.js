@@ -1,202 +1,277 @@
 import { auth, db, ref, set, onValue, onAuthStateChanged } from './firebase.js';
 
 /* ============================================================
-   CHRONO SYSTEM — FULL SCHOOL CALENDAR / EVENTS / TIMETABLE
+   CHRONO SYSTEM — SCHOOL CALENDAR / EVENTS / MODULES / TIMETABLE
    ============================================================ */
+
+document.getElementById('chrono-calendar-css')?.remove();
+document.getElementById('chrono-calendar-patch')?.remove();
 
 const weekCSS = `
 <style id="chrono-calendar-css">
-/* ---------- GLOBAL THEME VARIABLES (DARK DEFAULT) ---------- */
+/* ---------- DARK DEFAULT ---------- */
 :root {
   --cal-bg: #0a0a0a;
-  --cal-panel: #0f0f0f;
-  --cal-panel-alt: #111111;
-  --cal-border: #1f1f1f;
+  --cal-panel: #141414;
+  --cal-panel-alt: #1a1a1a;
+  --cal-border: #2a2a2a;
+  --cal-grid-border: #262626;
   --cal-text: #f5f5f5;
-  --cal-muted: #888888;
-  --cal-time: #666666;
-  --cal-header-bg: #0a0a0a;
-  --cal-today-col: rgba(59, 130, 246, 0.08);
-  --cal-today-text: #ef4444;
-  --cal-blue: #1f5f8f;
-  --cal-blue-text: #ffffff;
+  --cal-muted: #9ca3af;
+  --cal-time: #9ca3af;
+  --cal-header-bg: #0f0f0f;
+  --cal-today-bg: #ff8c00;
+  --cal-today-text: #ffffff;
+  --cal-accent: #ff8c00;
+  --cal-accent-soft: rgba(255, 140, 0, 0.14);
   --cal-input-bg: #0a0a0a;
   --cal-modal-bg: #141414;
   --cal-empty-box: #e5e7eb;
-  --cal-empty-text: #888888;
+  --cal-empty-text: #9ca3af;
 }
 
-/* ---------- LIGHT MODE FOR WHOLE APP + MODALS ---------- */
+/* ---------- LIGHT MODE ---------- */
 html[data-theme="light"],
 body[data-theme="light"],
 body.light-mode {
   --cal-bg: #f8fafc;
   --cal-panel: #ffffff;
-  --cal-panel-alt: #fafafa;
-  --cal-border: #e5e7eb;
+  --cal-panel-alt: #f9fafb;
+  --cal-border: #d1d5db;
+  --cal-grid-border: #cbd5e1;
   --cal-text: #111827;
-  --cal-muted: #6b7280;
-  --cal-time: #6b7280;
+  --cal-muted: #4b5563;
+  --cal-time: #4b5563;
   --cal-header-bg: #ffffff;
-  --cal-today-col: #e8f3ff;
-  --cal-today-text: #1d4ed8;
-  --cal-blue: #2b8fd9;
-  --cal-blue-text: #ffffff;
+  --cal-today-bg: #ff8c00;
+  --cal-today-text: #ffffff;
+  --cal-accent: #ff8c00;
+  --cal-accent-soft: rgba(255, 140, 0, 0.12);
   --cal-input-bg: #ffffff;
   --cal-modal-bg: #ffffff;
   --cal-empty-box: #f3f4f6;
-  --cal-empty-text: #6b7280;
+  --cal-empty-text: #4b5563;
 }
 
-/* ---------- SHELL / TOPBAR ---------- */
+/* ---------- REMOVE HUGE TOP GAP + HORIZONTAL OVERFLOW ---------- */
+html, body, .app, .main-area {
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+}
+.app {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+.main-area {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  height: 100vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+.content {
+  display: block !important;
+  flex: 1 !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  margin: 0 !important;
+  padding: 2px 24px 84px 24px !important;
+  width: 100% !important;
+  max-width: 1400px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+#view-school-calendar,
+#view-school-calendar.active {
+  display: block !important;
+  position: static !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+/* ---------- CAL SHELL / TOP NAV ---------- */
 .cal-shell {
-  color: var(--cal-text);
-  background: var(--cal-bg);
-  border-radius: 16px;
+  display: block !important;
+  color: var(--cal-text) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
   position: relative;
-  min-height: 70vh;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
 }
 
-.cal-main-topbar {
+.cal-top-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 4px 6px 10px 2px;
-}
-
-.cal-drawer-btn {
-  background: var(--cal-panel-alt);
-  border: 1px solid var(--cal-border);
-  color: var(--cal-text);
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  font-size: 1.05rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  gap: 8px;
+  margin: 0 0 10px 0;
+  padding: 0;
 }
 
 .view-toggle {
-  display: flex;
-  background: #141414;
-  border: 1px solid #1f1f1f;
-  border-radius: 8px;
+  display: inline-flex;
+  background: var(--cal-panel);
+  border: 1px solid var(--cal-border);
+  border-radius: 10px;
   padding: 3px;
   gap: 3px;
 }
 .toggle-btn {
   background: transparent;
   border: none;
-  color: #888;
-  font-weight: 600;
-  font-size: 0.82rem;
+  color: var(--cal-muted);
+  font-weight: 700;
+  font-size: 0.8rem;
   cursor: pointer;
-  padding: 5px 14px;
-  border-radius: 6px;
-  transition: 0.2s;
+  padding: 6px 14px;
+  border-radius: 7px;
+  transition: 0.15s;
 }
-.toggle-btn.active { background: #ff8c00; color: #fff; }
+.toggle-btn:hover { color: var(--cal-text); }
+.toggle-btn.active {
+  background: var(--cal-accent);
+  color: #fff;
+}
 
-html[data-theme="light"] .view-toggle,
-body.light-mode .view-toggle { background: #f3f4f6; border-color: #d1d5db; }
-html[data-theme="light"] .toggle-btn,
-body.light-mode .toggle-btn { color: #4b5563; }
+.cal-subnav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cal-subnav-btn {
+  background: var(--cal-panel);
+  border: 1px solid var(--cal-border);
+  color: var(--cal-text);
+  font-weight: 700;
+  font-size: 0.74rem;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.cal-subnav-btn:hover {
+  border-color: var(--cal-accent);
+  color: var(--cal-accent);
+}
 
-/* ---------- BLUE SUBHEADER ---------- */
+/* ---------- SUBVIEW HEADER (NO BLUE) ---------- */
 .cal-subheader {
-  background: var(--cal-blue);
-  color: var(--cal-blue-text);
+  background: var(--cal-panel) !important;
+  color: var(--cal-text) !important;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 14px 14px 0 0;
+  border: 1px solid var(--cal-border);
+  border-bottom: 2px solid var(--cal-accent) !important;
+  border-radius: 12px 12px 0 0;
   width: 100%;
   box-sizing: border-box;
 }
-.cal-subheader h2 { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
-.cal-subheader p { margin: 2px 0 0; font-size: 0.75rem; opacity: 0.9; }
-.cal-subheader-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.cal-subheader h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--cal-text);
+}
+.cal-subheader p {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: var(--cal-muted);
+}
+.cal-subheader-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
 .cal-subheader-btn {
   background: transparent;
-  border: none;
-  color: #fff;
-  font-size: 1.15rem;
+  border: 1px solid var(--cal-border);
+  color: var(--cal-accent);
+  font-size: 1.05rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   flex-shrink: 0;
+  font-weight: 700;
 }
-
-/* ---------- DRAWER ---------- */
-.cal-drawer-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 9990;
-  display: flex;
+.cal-subheader-btn:hover {
+  background: var(--cal-accent-soft);
+  border-color: var(--cal-accent);
 }
-.cal-drawer-panel {
-  width: 280px;
-  max-width: 82vw;
-  height: 100%;
-  background: var(--cal-panel);
-  border-right: 1px solid var(--cal-border);
-  padding: 20px 16px;
-  overflow-y: auto;
-  color: var(--cal-text);
-}
-.cal-drawer-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--cal-text);
-  border-bottom: 1px solid var(--cal-border);
-}
-.cal-drawer-item:hover { background: var(--cal-panel-alt); }
-.cal-drawer-item .dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
 
 /* ---------- MONTH VIEW ---------- */
-.calendar-layout { display: flex; gap: 16px; width: 100%; max-width: 100%; box-sizing: border-box; }
+.calendar-layout {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 .calendar-left, .calendar-right {
-  background: var(--cal-panel);
-  border: 1px solid var(--cal-border);
-  border-radius: 16px;
+  background: var(--cal-panel) !important;
+  border: 1px solid var(--cal-border) !important;
+  border-radius: 14px;
   padding: 14px;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   min-width: 0;
+  color: var(--cal-text) !important;
 }
 .calendar-left { flex: 2; min-width: 0; }
 .calendar-right { flex: 1; min-width: 260px; }
 
-.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.cal-header h2 { margin: 0; color: var(--cal-text); font-size: 1.05rem; }
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.cal-header h2 {
+  margin: 0;
+  color: var(--cal-text) !important;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
 .cal-nav-btn {
-  background: var(--cal-panel-alt);
-  border: 1px solid var(--cal-border);
-  color: var(--cal-text);
+  background: var(--cal-panel-alt) !important;
+  border: 1px solid var(--cal-border) !important;
+  color: var(--cal-text) !important;
   width: 32px;
   height: 32px;
   border-radius: 50%;
   cursor: pointer;
   font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .cal-grid {
@@ -209,9 +284,9 @@ body.light-mode .toggle-btn { color: #4b5563; }
 }
 .cal-day-name {
   text-align: center;
-  color: var(--cal-muted);
+  color: var(--cal-muted) !important;
   font-size: 0.65rem;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   padding: 2px 0;
   min-width: 0;
@@ -220,19 +295,22 @@ body.light-mode .toggle-btn { color: #4b5563; }
   min-height: 60px;
   min-width: 0 !important;
   width: 100% !important;
-  border: 1px solid var(--cal-border);
+  border: 1px solid var(--cal-grid-border) !important;
   border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  background: var(--cal-panel);
+  background: var(--cal-panel) !important;
   cursor: pointer;
-  aspect-ratio: auto !important;
   box-sizing: border-box !important;
   padding: 2px !important;
 }
-.cal-cell.cal-empty { border: none; background: transparent; cursor: default; }
+.cal-cell.cal-empty {
+  border: none !important;
+  background: transparent !important;
+  cursor: default;
+}
 .cal-date-num {
   width: 34px;
   height: 34px;
@@ -240,14 +318,33 @@ body.light-mode .toggle-btn { color: #4b5563; }
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  font-weight: 700;
-  font-size: 0.82rem;
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: var(--cal-text) !important;
 }
-.cal-today .cal-date-num { background: var(--cal-blue); color: #fff; }
+.cal-today .cal-date-num {
+  background: var(--cal-today-bg) !important;
+  color: #fff !important;
+  border-color: var(--cal-today-bg) !important;
+}
 
-.cal-list-header h3 { margin: 0; color: var(--cal-text); font-size: 0.98rem; }
-.cal-list-header p { margin: 2px 0 0; color: var(--cal-muted); font-size: 0.74rem; }
-.cal-empty-msg { color: var(--cal-muted); font-size: 0.85rem; text-align: center; padding: 24px 8px; }
+.cal-list-header h3 {
+  margin: 0;
+  color: var(--cal-text) !important;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+.cal-list-header p {
+  margin: 2px 0 0;
+  color: var(--cal-muted) !important;
+  font-size: 0.74rem;
+}
+.cal-empty-msg {
+  color: var(--cal-muted) !important;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 24px 8px;
+}
 .cal-event-row {
   display: flex !important;
   flex-direction: column !important;
@@ -256,19 +353,27 @@ body.light-mode .toggle-btn { color: #4b5563; }
   gap: 2px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--cal-panel-alt);
+  background: var(--cal-panel-alt) !important;
   cursor: pointer;
   margin-bottom: 8px;
-  border: 1px solid var(--cal-border);
+  border: 1px solid var(--cal-border) !important;
 }
-.cal-event-title { font-size: 0.84rem; font-weight: 600; color: var(--cal-text); text-align: left; }
-.cal-event-module { font-size: 0.72rem; text-align: left; }
+.cal-event-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--cal-text) !important;
+  text-align: left !important;
+}
+.cal-event-module {
+  font-size: 0.72rem;
+  text-align: left !important;
+}
 
 /* ---------- WEEK VIEW ---------- */
 .week-split-layout {
   display: flex !important;
   gap: 16px;
-  height: calc(100vh - 170px) !important;
+  height: calc(100vh - 160px) !important;
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -280,7 +385,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   flex-direction: column;
   background: var(--cal-panel) !important;
   border: 1px solid var(--cal-border) !important;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   position: relative;
   box-sizing: border-box !important;
@@ -292,7 +397,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   flex-direction: column;
   background: var(--cal-panel) !important;
   border: 1px solid var(--cal-border) !important;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   position: relative;
   box-sizing: border-box !important;
@@ -307,7 +412,13 @@ body.light-mode .toggle-btn { color: #4b5563; }
   background: var(--cal-header-bg) !important;
 }
 .week-header-left { display: flex; align-items: center; gap: 16px; }
-.week-date-range { color: var(--cal-text) !important; font-size: 0.98rem; font-weight: 700; min-width: 115px; text-align: center; }
+.week-date-range {
+  color: var(--cal-text) !important;
+  font-size: 0.98rem;
+  font-weight: 800;
+  min-width: 115px;
+  text-align: center;
+}
 .nav-arrow {
   background: var(--cal-panel-alt) !important;
   border: 1px solid var(--cal-border) !important;
@@ -320,6 +431,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   align-items: center;
   justify-content: center;
   font-size: 1.05rem;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -358,15 +470,30 @@ body.light-mode .toggle-btn { color: #4b5563; }
   text-align: center;
   padding: 7px 0;
   font-size: 0.65rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--cal-muted) !important;
   text-transform: uppercase;
   border-right: 1px solid var(--cal-border) !important;
 }
-.header-col .date-num { font-size: 0.95rem; font-weight: 800; display: block; color: var(--cal-text) !important; margin-top: 2px; }
-.header-col.today, .header-col.today .date-num { color: var(--cal-today-text) !important; }
+.header-col .date-num {
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: block;
+  color: var(--cal-text) !important;
+  margin-top: 2px;
+}
+.header-col.today, .header-col.today .date-num {
+  color: var(--cal-accent) !important;
+}
 
-.week-grid-body { display: flex !important; flex-direction: row !important; flex: 1; position: relative; width: 100% !important; min-width: 0 !important; }
+.week-grid-body {
+  display: flex !important;
+  flex-direction: row !important;
+  flex: 1;
+  position: relative;
+  width: 100% !important;
+  min-width: 0 !important;
+}
 .week-time-axis {
   width: 50px !important;
   min-width: 50px !important;
@@ -379,11 +506,19 @@ body.light-mode .toggle-btn { color: #4b5563; }
   position: relative;
   color: var(--cal-time) !important;
   font-size: 0.62rem;
+  font-weight: 600;
   text-align: right;
   padding-right: 6px;
   transform: translateY(-8px);
 }
-.week-columns { flex: 1 !important; display: flex !important; flex-direction: row !important; position: relative; min-width: 0 !important; width: 100% !important; }
+.week-columns {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  position: relative;
+  min-width: 0 !important;
+  width: 100% !important;
+}
 .week-day-col {
   flex: 1 !important;
   min-width: 0 !important;
@@ -393,9 +528,15 @@ body.light-mode .toggle-btn { color: #4b5563; }
   background: var(--cal-panel) !important;
 }
 .week-day-col:nth-child(even) { background: var(--cal-panel-alt) !important; }
-.week-day-col.today-col { background: var(--cal-today-col) !important; }
+.week-day-col.today-col { background: var(--cal-accent-soft) !important; }
 
-.hour-line { position: absolute; width: 100%; height: 1px; background: var(--cal-border) !important; z-index: 0; }
+.hour-line {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: var(--cal-grid-border) !important;
+  z-index: 0;
+}
 .week-event-block {
   position: absolute;
   width: 96%;
@@ -403,48 +544,80 @@ body.light-mode .toggle-btn { color: #4b5563; }
   border-radius: 6px;
   padding: 4px 5px;
   font-size: 0.66rem;
-  font-weight: 600;
-  color: #fff;
+  font-weight: 700;
+  color: #fff !important;
   z-index: 2;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
   background: linear-gradient(135deg,
-    color-mix(in srgb, var(--event-color, #3b82f6) 88%, #0a0a0a) 0%,
-    color-mix(in srgb, var(--event-color, #3b82f6) 55%, #0a0a0a) 100%);
-  border-left: 3px solid var(--event-color, #3b82f6);
+    color-mix(in srgb, var(--event-color, #ff8c00) 92%, #000) 0%,
+    color-mix(in srgb, var(--event-color, #ff8c00) 62%, #000) 100%) !important;
+  border-left: 3px solid var(--event-color, #ff8c00);
   cursor: pointer;
-  transition: 0.1s;
   overflow: hidden;
   box-sizing: border-box;
 }
-.week-event-block:hover { transform: scale(1.02); z-index: 6; }
-.week-event-block .event-time { font-size: 0.56rem; opacity: 0.88; margin-bottom: 1px; font-weight: 700; }
-.current-time-line { position: absolute; width: 100%; height: 2px; background: #ef4444; z-index: 5; left: 0; pointer-events: none; }
-.current-time-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; position: absolute; left: -4px; top: -3px; }
-
-/* RIGHT EVENTS PANEL */
-.right-panel-header {
-  background: var(--cal-blue) !important;
-  padding: 14px 16px;
-  color: #fff !important;
-  border-bottom: 1px solid var(--cal-border) !important;
+.week-event-block .event-time {
+  font-size: 0.56rem;
+  opacity: 0.9;
+  margin-bottom: 1px;
+  font-weight: 700;
 }
-.right-panel-header h3 { margin: 0; font-size: 0.96rem; font-weight: 700; }
-.right-panel-header p { margin: 2px 0 0; font-size: 0.73rem; opacity: 0.9; }
-.right-panel-body { flex: 1; overflow-y: auto; padding: 12px; }
+.current-time-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: #ef4444;
+  z-index: 5;
+  left: 0;
+  pointer-events: none;
+}
+.current-time-dot {
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  position: absolute;
+  left: -4px;
+  top: -3px;
+}
+
+/* RIGHT EVENTS PANEL (NO BLUE) */
+.right-panel-header {
+  background: var(--cal-header-bg) !important;
+  padding: 14px 16px;
+  color: var(--cal-text) !important;
+  border-bottom: 2px solid var(--cal-accent) !important;
+}
+.right-panel-header h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--cal-text) !important;
+}
+.right-panel-header p {
+  margin: 2px 0 0;
+  font-size: 0.73rem;
+  color: var(--cal-muted) !important;
+}
+.right-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
 .right-event-row {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 8px;
   border-radius: 8px;
-  border-left: 3px solid var(--event-color, #3b82f6);
-  background: var(--cal-panel-alt);
+  border-left: 3px solid var(--event-color, #ff8c00);
+  background: var(--cal-panel-alt) !important;
   margin-bottom: 8px;
   cursor: pointer;
 }
-.right-event-row .ret-time { font-size: 0.66rem; color: var(--cal-muted); }
-.right-event-row .ret-title { font-size: 0.8rem; font-weight: 600; color: var(--cal-text); }
-.right-event-row .ret-sub { font-size: 0.66rem; color: var(--event-color, #3b82f6); }
+.right-event-row .ret-time { font-size: 0.66rem; color: var(--cal-muted) !important; }
+.right-event-row .ret-title { font-size: 0.8rem; font-weight: 700; color: var(--cal-text) !important; }
+.right-event-row .ret-sub { font-size: 0.66rem; color: var(--event-color, #ff8c00) !important; }
 
 .empty-state-wrap {
   display: flex;
@@ -474,16 +647,16 @@ body.light-mode .toggle-btn { color: #4b5563; }
   border-radius: 12px 12px 0 0;
 }
 .checkmark-svg { width: 40px; height: 40px; color: #ef4444; position: relative; z-index: 2; margin-top: 8px; }
-.empty-state-text { color: var(--cal-empty-text) !important; font-size: 0.86rem; font-weight: 600; }
+.empty-state-text { color: var(--cal-empty-text) !important; font-size: 0.86rem; font-weight: 700; }
 
-/* PENDING PILL */
+/* PENDING PILL — ORANGE */
 .pending-pill-btn {
   position: absolute;
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--cal-blue);
-  color: #fff;
+  background: var(--cal-accent) !important;
+  color: #fff !important;
   border: none;
   border-radius: 10px;
   padding: 9px 20px;
@@ -493,20 +666,20 @@ body.light-mode .toggle-btn { color: #4b5563; }
   text-transform: uppercase;
   cursor: pointer;
   z-index: 15;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
   white-space: nowrap;
 }
-.pending-pill-btn:hover { filter: brightness(1.08); }
+.pending-pill-btn:hover { filter: brightness(1.07); }
 
-/* FAB */
+/* FAB — ORANGE */
 .fab-btn {
   position: fixed;
   bottom: 18px;
   right: 16px;
   width: 50px;
   height: 50px;
-  background: #2b8fd9;
-  color: #fff;
+  background: var(--cal-accent) !important;
+  color: #fff !important;
   border: none;
   border-radius: 16px;
   font-size: 1.75rem;
@@ -514,40 +687,50 @@ body.light-mode .toggle-btn { color: #4b5563; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(43, 143, 217, 0.45);
+  box-shadow: 0 4px 16px rgba(255, 140, 0, 0.45);
   transition: 0.2s;
   z-index: 999;
   line-height: 1;
 }
-.fab-btn:hover { background: #1f7ab8; transform: translateY(-2px); }
+.fab-btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
 
-/* ---------- ALL EVENTS / SUBJECTS / TIMETABLE ---------- */
+/* ---------- ALL EVENTS / MODULES / TIMETABLE LISTS ---------- */
 .cal-list-page {
-  background: var(--cal-panel);
-  border: 1px solid var(--cal-border);
+  background: var(--cal-panel) !important;
+  border: 1px solid var(--cal-border) !important;
   border-radius: 14px;
   overflow: hidden;
   width: 100%;
   box-sizing: border-box;
 }
-.cal-list-body { padding: 12px 14px 80px; }
+.cal-list-body {
+  padding: 12px 14px 80px;
+  background: var(--cal-panel) !important;
+  color: var(--cal-text) !important;
+}
 .cal-section-label {
   font-size: 0.76rem;
   font-weight: 800;
-  color: var(--cal-text);
+  color: var(--cal-text) !important;
   margin: 14px 0 8px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.cal-section-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block; }
+.cal-section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  display: inline-block;
+}
 
 .event-list-row {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 6px;
-  border-bottom: 1px solid var(--cal-border);
+  border-bottom: 1px solid var(--cal-border) !important;
   cursor: pointer;
 }
 .event-row-circle {
@@ -566,41 +749,48 @@ body.light-mode .toggle-btn { color: #4b5563; }
   width: 60px;
   flex-shrink: 0;
   font-size: 0.64rem;
-  color: var(--cal-muted);
+  color: var(--cal-muted) !important;
   line-height: 1.25;
 }
-.event-row-date strong { display: block; color: var(--cal-text); font-size: 0.7rem; }
+.event-row-date strong {
+  display: block;
+  color: var(--cal-text) !important;
+  font-size: 0.7rem;
+}
 .event-row-title {
   flex: 1;
   font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--cal-text);
+  font-weight: 700;
+  color: var(--cal-text) !important;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.event-row-title.completed-text { text-decoration: line-through; opacity: 0.55; }
+.event-row-title.completed-text {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
 .event-row-check {
   width: 20px;
   height: 20px;
-  accent-color: var(--cal-blue);
+  accent-color: var(--cal-accent);
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.subject-row {
+.module-row, .subject-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 15px 14px;
-  border-bottom: 1px solid var(--cal-border);
+  border-bottom: 1px solid var(--cal-border) !important;
   cursor: pointer;
-  color: var(--cal-text);
-  font-weight: 600;
+  color: var(--cal-text) !important;
+  font-weight: 700;
   font-size: 0.88rem;
 }
-.subject-color-bar {
+.module-color-bar, .subject-color-bar {
   width: 9px;
   align-self: stretch;
   border-radius: 2px;
@@ -612,7 +802,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background: var(--cal-panel);
+  background: var(--cal-panel) !important;
   border-radius: 0 0 14px 14px;
   width: 100%;
   box-sizing: border-box;
@@ -629,6 +819,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   min-width: 44px;
   flex-shrink: 0;
   border-right: 1px solid var(--cal-border);
+  background: var(--cal-header-bg);
 }
 .tt-day-cols {
   flex: 1;
@@ -653,70 +844,97 @@ body.light-mode .toggle-btn { color: #4b5563; }
   top: 0;
   z-index: 5;
 }
-.tt-header-spacer { width: 44px; min-width: 44px; flex-shrink: 0; border-right: 1px solid var(--cal-border); }
+.tt-header-spacer {
+  width: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--cal-border);
+}
 .tt-header-day {
   flex: 1;
   min-width: 0;
   text-align: center;
   padding: 8px 0;
   font-size: 0.64rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--cal-muted);
   border-right: 1px solid var(--cal-border);
 }
 
-/* ---------- MODALS ---------- */
+/* ---------- MODALS (CHRONOS ORANGE / DARK-LIGHT, NO BLUE) ---------- */
 .cal-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.75);
+  background: rgba(0,0,0,0.72);
   z-index: 99950;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  overflow-y: auto;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: 18px 12px 110px 12px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 .cal-modal-card {
-  background: var(--cal-modal-bg, #141414);
-  color: var(--cal-text, #f5f5f5);
-  border: 1px solid var(--cal-border, #262626);
+  background: var(--cal-modal-bg, #141414) !important;
+  color: var(--cal-text, #f5f5f5) !important;
+  border: 1px solid var(--cal-border, #2a2a2a) !important;
   border-radius: 16px;
   width: 100%;
   max-width: 430px;
-  max-height: 92vh;
-  overflow-y: auto;
-  box-shadow: 0 16px 50px rgba(0,0,0,0.6);
+  margin: 0 auto !important;
+  box-shadow: 0 16px 50px rgba(0,0,0,0.55);
   box-sizing: border-box;
+  overflow: hidden;
 }
-.cal-modal-blue-header {
-  background: #2b8fd9;
-  color: #fff;
+.cal-modal-header {
+  background: var(--cal-header-bg, #0f0f0f) !important;
+  color: var(--cal-text, #f5f5f5) !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
+  border-bottom: 2px solid var(--cal-accent, #ff8c00) !important;
   position: sticky;
   top: 0;
   z-index: 5;
 }
-.cal-modal-blue-header h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-.cal-modal-blue-header button {
+.cal-modal-header h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--cal-text, #f5f5f5);
+}
+.cal-modal-header button {
   background: transparent;
-  border: none;
-  color: #fff;
-  font-weight: 700;
+  border: 1px solid transparent;
+  color: var(--cal-accent, #ff8c00);
+  font-weight: 800;
   font-size: 0.76rem;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
 }
-.cal-modal-body { padding: 14px; }
+.cal-modal-header button:hover {
+  background: var(--cal-accent-soft, rgba(255,140,0,0.14));
+  border-color: var(--cal-accent, #ff8c00);
+}
+.cal-modal-header .modal-save-btn {
+  background: var(--cal-accent, #ff8c00) !important;
+  color: #fff !important;
+  padding: 5px 12px !important;
+  border-radius: 7px !important;
+}
+.cal-modal-body {
+  padding: 14px;
+  background: var(--cal-modal-bg, #141414) !important;
+  color: var(--cal-text, #f5f5f5) !important;
+}
 
 .cal-form-label {
   display: block;
   font-size: 0.68rem;
-  color: var(--cal-muted, #888);
-  font-weight: 700;
+  color: var(--cal-muted, #9ca3af) !important;
+  font-weight: 800;
   margin-bottom: 5px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -725,49 +943,70 @@ body.light-mode .toggle-btn { color: #4b5563; }
 .cal-form-select,
 .cal-form-textarea {
   width: 100%;
-  background: var(--cal-input-bg, #0a0a0a);
-  border: 1px solid var(--cal-border, #262626);
+  background: var(--cal-input-bg, #0a0a0a) !important;
+  border: 1px solid var(--cal-border, #2a2a2a) !important;
   border-radius: 8px;
   padding: 9px 11px;
-  color: var(--cal-text, #fff);
+  color: var(--cal-text, #f5f5f5) !important;
   font-family: inherit;
   font-size: 0.88rem;
   outline: none;
   box-sizing: border-box;
 }
+.cal-form-input::placeholder,
+.cal-form-textarea::placeholder {
+  color: var(--cal-muted, #9ca3af) !important;
+  opacity: 0.85;
+}
 .cal-form-input:focus,
 .cal-form-select:focus,
-.cal-form-textarea:focus { border-color: #2b8fd9; }
-.cal-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.cal-form-textarea:focus {
+  border-color: var(--cal-accent, #ff8c00) !important;
+}
+.cal-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
 .cal-form-block { margin-bottom: 12px; }
 
 .reminder-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
 .reminder-chip {
-  background: var(--cal-panel-alt, #1a1a1a);
-  border: 1px solid var(--cal-border, #333);
-  color: var(--cal-text, #ccc);
+  background: var(--cal-panel-alt, #1a1a1a) !important;
+  border: 1px solid var(--cal-border, #333) !important;
+  color: var(--cal-text, #ccc) !important;
   border-radius: 20px;
   padding: 5px 11px;
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
-.reminder-chip.active { background: #2b8fd9; border-color: #2b8fd9; color: #fff; }
+.reminder-chip.active {
+  background: var(--cal-accent, #ff8c00) !important;
+  border-color: var(--cal-accent, #ff8c00) !important;
+  color: #fff !important;
+}
 
+/* QUICK PICKER — CLEAR CONTRAST BOTH THEMES */
 .quick-pick-btn {
   display: block;
   width: 100%;
   text-align: left;
   padding: 15px 16px;
-  background: var(--cal-modal-bg, #141414);
+  background: var(--cal-modal-bg, #141414) !important;
   border: none;
-  border-bottom: 1px solid var(--cal-border, #333);
-  color: var(--cal-text, #111);
+  border-bottom: 1px solid var(--cal-border, #2a2a2a) !important;
+  color: var(--cal-text, #f5f5f5) !important;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
 }
-.quick-pick-btn:hover { background: var(--cal-panel-alt, rgba(128,128,128,0.1)); }
+.quick-pick-btn:hover {
+  background: var(--cal-accent-soft, rgba(255,140,0,0.14)) !important;
+  color: var(--cal-accent, #ff8c00) !important;
+}
+.quick-pick-btn:last-child { border-bottom: none !important; }
 
 .color-swatches { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
 .color-swatch {
@@ -778,48 +1017,56 @@ body.light-mode .toggle-btn { color: #4b5563; }
   border: 2px solid transparent;
   box-sizing: border-box;
 }
-.color-swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px #2b8fd9; }
+.color-swatch.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--cal-accent, #ff8c00);
+}
 
 .detail-row { margin-bottom: 12px; }
-.detail-label { font-size: 0.68rem; color: var(--cal-muted, #888); font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
-.detail-value { font-size: 0.92rem; color: var(--cal-text, #f5f5f5); font-weight: 600; }
-.detail-value.big { font-size: 1.02rem; font-weight: 700; }
+.detail-label {
+  font-size: 0.68rem;
+  color: var(--cal-muted, #9ca3af) !important;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.detail-value {
+  font-size: 0.92rem;
+  color: var(--cal-text, #f5f5f5) !important;
+  font-weight: 600;
+}
+.detail-value.big {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
 
-/* ---------- MOBILE RESPONSIVE + NO HORIZONTAL OVERFLOW ---------- */
+/* ---------- MOBILE ---------- */
 @media (max-width: 900px) {
-  html, body, .app, .main-area {
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-  }
+  .app { grid-template-columns: 1fr !important; }
   .content {
-    padding: 6px 8px 76px 8px !important;
+    padding: 2px 8px 78px 8px !important;
     width: 100% !important;
     max-width: 100vw !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
   }
-
-  .cal-shell {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-    min-height: auto;
+  .cal-top-nav {
+    justify-content: center !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
   }
-
-  .cal-main-topbar {
-    padding: 0 0 6px 0 !important;
-  }
-  .cal-drawer-btn {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 1rem !important;
+  .cal-subnav {
+    justify-content: center !important;
   }
   .toggle-btn {
-    font-size: 0.78rem !important;
-    padding: 5px 12px !important;
+    font-size: 0.76rem !important;
+    padding: 5px 11px !important;
+  }
+  .cal-subnav-btn {
+    font-size: 0.68rem !important;
+    padding: 5px 9px !important;
   }
 
-  /* Month view fit all 7 days */
+  /* Month view fits MON–SUN */
   .calendar-layout {
     flex-direction: column !important;
     gap: 10px !important;
@@ -829,20 +1076,17 @@ body.light-mode .toggle-btn { color: #4b5563; }
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    padding: 10px !important;
+    padding: 9px !important;
     border-radius: 12px !important;
-    box-sizing: border-box !important;
   }
-  .cal-header { margin-bottom: 8px !important; }
-  .cal-header h2 { font-size: 0.95rem !important; }
+  .cal-header { margin-bottom: 7px !important; }
+  .cal-header h2 { font-size: 0.94rem !important; }
   .cal-nav-btn { width: 28px !important; height: 28px !important; font-size: 0.95rem !important; }
 
-  .cal-grid {
-    gap: 3px !important;
-  }
+  .cal-grid { gap: 3px !important; }
   .cal-day-name {
-    font-size: 0.54rem !important;
-    padding: 2px 0 !important;
+    font-size: 0.52rem !important;
+    padding: 1px 0 !important;
   }
   .cal-cell {
     min-height: 42px !important;
@@ -856,13 +1100,11 @@ body.light-mode .toggle-btn { color: #4b5563; }
     font-size: 0.72rem !important;
   }
 
-  /* Week view fit all 7 days and no wide overflow */
+  /* Week view fits 7 days without wide overflow */
   .week-split-layout {
     flex-direction: column !important;
     height: auto !important;
     gap: 10px !important;
-    width: 100% !important;
-    max-width: 100% !important;
   }
   .week-right-panel { display: none !important; }
   .week-left-panel {
@@ -872,37 +1114,37 @@ body.light-mode .toggle-btn { color: #4b5563; }
     min-width: 0 !important;
     border-radius: 12px !important;
   }
-  .week-header { padding: 8px 8px !important; }
-  .week-date-range { font-size: 0.9rem !important; min-width: 100px !important; }
-  .nav-arrow { width: 28px !important; height: 28px !important; font-size: 0.95rem !important; }
+  .week-header { padding: 7px 8px !important; }
+  .week-date-range { font-size: 0.88rem !important; min-width: 96px !important; }
+  .nav-arrow { width: 27px !important; height: 27px !important; font-size: 0.9rem !important; }
 
   .week-grid-scroll-area {
     max-height: 65vh !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    width: 100% !important;
-    max-width: 100% !important;
   }
   .week-day-headers {
     display: grid !important;
-    grid-template-columns: 40px repeat(7, minmax(0, 1fr)) !important;
+    grid-template-columns: 38px repeat(7, minmax(0, 1fr)) !important;
     min-width: 0 !important;
     width: 100% !important;
-    max-width: 100% !important;
   }
-  .corner-spacer { width: 40px !important; min-width: 40px !important; }
-  .header-col { font-size: 0.54rem !important; padding: 5px 0 !important; min-width: 0 !important; }
-  .header-col .date-num { font-size: 0.86rem !important; }
+  .corner-spacer { width: 38px !important; min-width: 38px !important; }
+  .header-col {
+    font-size: 0.52rem !important;
+    padding: 4px 0 !important;
+    min-width: 0 !important;
+  }
+  .header-col .date-num { font-size: 0.84rem !important; }
 
   .week-grid-body {
     display: grid !important;
-    grid-template-columns: 40px 1fr !important;
+    grid-template-columns: 38px 1fr !important;
     min-width: 0 !important;
     width: 100% !important;
-    max-width: 100% !important;
   }
-  .week-time-axis { width: 40px !important; min-width: 40px !important; }
-  .time-label { font-size: 0.5rem !important; padding-right: 3px !important; }
+  .week-time-axis { width: 38px !important; min-width: 38px !important; }
+  .time-label { font-size: 0.48rem !important; padding-right: 3px !important; }
   .week-columns {
     display: grid !important;
     grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
@@ -910,8 +1152,12 @@ body.light-mode .toggle-btn { color: #4b5563; }
     width: 100% !important;
   }
   .week-day-col { min-width: 0 !important; }
-  .week-event-block { padding: 2px 2px !important; font-size: 0.48rem !important; border-radius: 4px !important; }
-  .week-event-block .event-time { font-size: 0.42rem !important; }
+  .week-event-block {
+    padding: 2px 2px !important;
+    font-size: 0.46rem !important;
+    border-radius: 4px !important;
+  }
+  .week-event-block .event-time { font-size: 0.4rem !important; }
 
   .fab-btn {
     width: 44px !important;
@@ -923,25 +1169,24 @@ body.light-mode .toggle-btn { color: #4b5563; }
   }
   .pending-pill-btn {
     bottom: 8px !important;
-    padding: 7px 14px !important;
-    font-size: 0.62rem !important;
+    padding: 7px 13px !important;
+    font-size: 0.6rem !important;
   }
 
   .cal-form-row { grid-template-columns: 1fr !important; }
-  .cal-modal-card { max-height: 94vh; }
+  .cal-modal-overlay { padding: 12px 8px 100px 8px !important; }
+  .cal-modal-card { max-width: 100% !important; }
 }
 </style>
 `;
 
-if (!document.getElementById('chrono-calendar-css')) {
-    document.head.insertAdjacentHTML('beforeend', weekCSS);
-}
+document.head.insertAdjacentHTML('beforeend', weekCSS);
 
 /* ============================================================
-   FIX THEME SWITCH (SYNC html[data-theme] + body.light-mode)
+   THEME SYNC
    ============================================================ */
 (function initThemeFix() {
-    function applyChronoTheme(theme) {
+    function applyTheme(theme) {
         const t = (theme === 'light') ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', t);
         if (document.body) {
@@ -957,23 +1202,48 @@ if (!document.getElementById('chrono-calendar-css')) {
         });
     }
 
-    window.applyChronoTheme = applyChronoTheme;
+    window.applyChronoTheme = applyTheme;
     window.toggleTheme = function() {
         const current = document.documentElement.getAttribute('data-theme') ||
-            (document.body.classList.contains('light-mode') ? 'light' : 'dark');
-        const next = (current === 'light') ? 'dark' : 'light';
-        applyChronoTheme(next);
+            (document.body && document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        applyTheme(current === 'light' ? 'dark' : 'light');
     };
     window.forceThemeToggle = window.toggleTheme;
 
     const saved = (function() {
-        try { return localStorage.getItem('goldenPlanTheme') || 'dark'; } catch (e) { return 'dark'; }
+        try { return localStorage.getItem('goldenPlanTheme') || 'dark'; }
+        catch (e) { return 'dark'; }
     })();
-    applyChronoTheme(saved);
+    applyTheme(document.documentElement.getAttribute('data-theme') || saved);
 
-    document.addEventListener('DOMContentLoaded', () => {
-        applyChronoTheme(document.documentElement.getAttribute('data-theme') || saved);
-    });
+    setTimeout(() => {
+        window.toggleTheme = function() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            applyTheme(current === 'light' ? 'dark' : 'light');
+        };
+        window.forceThemeToggle = window.toggleTheme;
+        const btn = document.getElementById('themeToggle');
+        if (btn) btn.onclick = (e) => { e.preventDefault(); window.toggleTheme(); };
+    }, 0);
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button, a');
+        if (!btn) return;
+        const txt = (btn.textContent || '').trim();
+        if (txt === '☀️' || txt === '🌙' || txt === '☀' || txt === '🌙' || btn.id === 'themeToggle') {
+            e.preventDefault();
+            e.stopPropagation();
+            window.toggleTheme();
+        }
+    }, true);
+
+    try {
+        const obs = new MutationObserver(() => {
+            const t = document.documentElement.getAttribute('data-theme');
+            if (t) applyTheme(t);
+        });
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch (e) {}
 })();
 
 /* ============================================================
@@ -983,18 +1253,17 @@ let calCurrentDate = new Date();
 let currentWeekOffset = 0;
 let calEvents = [];
 let calTimetable = [];
-let calSubjects = [];
-let selectedSchoolView = 'month';
+let calModules = []; // UI calls them Modules (formerly calSubjects)
+let selectedSchoolView = 'month'; // month | week | events | modules | timetable
 let lastCalendarMainView = 'month';
 let calSelectedDay = null;
-let calDrawerOpen = false;
 let calSearchQuery = '';
 let calSearchOpen = false;
 let attachedUid = null;
 let _eventFormReminders = [];
 let _editingEventId = null;
 let _editingTimetableId = null;
-let _editingSubjectId = null;
+let _editingModuleId = null;
 let _timetableReminders = [];
 let _pendingTimer = null;
 
@@ -1082,8 +1351,7 @@ function getEventDateObj(e) {
 }
 
 function getEventDateStr(e) {
-    const d = getEventDateObj(e);
-    return toLocalDateStr(d);
+    return toLocalDateStr(getEventDateObj(e));
 }
 
 function getEventStartTimeStr(e) {
@@ -1094,8 +1362,7 @@ function getEventStartTimeStr(e) {
 }
 
 function getEventEndTimeStr(e) {
-    if (e && e.endTime) return formatTimeHHMM(e.endTime);
-    return '';
+    return (e && e.endTime) ? formatTimeHHMM(e.endTime) : '';
 }
 
 function timeToMinutes(t) {
@@ -1128,12 +1395,30 @@ function isSchoolViewActive() {
     return !!(el && el.classList.contains('active'));
 }
 
+function fixContainerLayout(container) {
+    if (!container) return;
+    container.style.display = 'block';
+    container.style.alignItems = 'flex-start';
+    container.style.justifyContent = 'flex-start';
+    container.style.minHeight = '0';
+    container.style.height = 'auto';
+    container.style.margin = '0';
+    container.style.padding = '0';
+    const contentEl = container.closest('.content');
+    if (contentEl) {
+        contentEl.style.display = 'block';
+        contentEl.style.alignItems = 'flex-start';
+        contentEl.style.justifyContent = 'flex-start';
+        contentEl.style.paddingTop = '2px';
+    }
+}
+
 function showToast(msg) {
     let t = document.getElementById('chronoCalToast');
     if (!t) {
         t = document.createElement('div');
         t.id = 'chronoCalToast';
-        t.style.cssText = 'position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#1f5f8f;color:#fff;padding:9px 14px;border-radius:10px;font-size:0.78rem;font-weight:600;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,0.4);max-width:90vw;text-align:center;';
+        t.style.cssText = 'position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#ff8c00;color:#fff;padding:9px 14px;border-radius:10px;font-size:0.78rem;font-weight:700;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,0.4);max-width:90vw;text-align:center;';
         document.body.appendChild(t);
     }
     t.textContent = msg;
@@ -1163,7 +1448,7 @@ function attachCalendarListeners(uid) {
     });
 
     onValue(ref(db, `users/${uid}/modules`), (snapshot) => {
-        calSubjects = normalizeCollection(snapshot.val());
+        calModules = normalizeCollection(snapshot.val());
         if (isSchoolViewActive()) rerenderCurrentSchoolView();
     });
 }
@@ -1175,7 +1460,7 @@ onAuthStateChanged(auth, (user) => {
         attachedUid = null;
         calEvents = [];
         calTimetable = [];
-        calSubjects = [];
+        calModules = [];
     }
 });
 
@@ -1214,92 +1499,59 @@ async function deleteTimetableClass(id) {
     catch (err) { console.error('Delete timetable failed:', err); }
 }
 
-async function saveSubject(subject) {
+async function saveModule(mod) {
     const uid = getUid();
     if (!uid) { showToast('Not signed in'); return; }
-    try { await set(ref(db, `users/${uid}/modules/${subject.id}`), subject); }
-    catch (err) { console.error('Save subject failed:', err); showToast('Could not save subject'); }
+    try { await set(ref(db, `users/${uid}/modules/${mod.id}`), mod); }
+    catch (err) { console.error('Save module failed:', err); showToast('Could not save module'); }
 }
 
-async function deleteSubject(id) {
+async function deleteModule(id) {
     const uid = getUid();
     if (!uid) return;
     try { await set(ref(db, `users/${uid}/modules/${id}`), null); }
-    catch (err) { console.error('Delete subject failed:', err); }
+    catch (err) { console.error('Delete module failed:', err); }
 }
 
 /* ============================================================
-   DRAWER / SUB-NAVIGATION
+   NAVIGATION (NO SECOND HAMBURGER / NO DRAWER)
    ============================================================ */
-window.toggleCalDrawer = function() {
-    calDrawerOpen = !calDrawerOpen;
-    rerenderCurrentSchoolView();
-};
-
 window.openAllEventsView = function() {
     if (selectedSchoolView !== 'events') {
         lastCalendarMainView = (selectedSchoolView === 'week') ? 'week' : 'month';
     }
-    calDrawerOpen = false;
     selectedSchoolView = 'events';
     renderAllEventsInternal();
 };
 
-window.openSubjectsView = function() {
-    calDrawerOpen = false;
-    selectedSchoolView = 'subjects';
-    renderSubjectsInternal();
+window.openModulesView = function() {
+    selectedSchoolView = 'modules';
+    renderModulesInternal();
 };
+window.openSubjectsView = window.openModulesView; // compatibility alias
 
 window.openTimetableView = function() {
-    calDrawerOpen = false;
     selectedSchoolView = 'timetable';
     renderTimetableInternal();
 };
 
 window.calGoBack = function() {
-    calDrawerOpen = false;
     selectedSchoolView = lastCalendarMainView || 'month';
     if (selectedSchoolView === 'week') renderWeekViewInternal();
     else renderMonthViewInternal();
 };
 
-function getDrawerHTML() {
-    if (!calDrawerOpen) return '';
+function getTopNavHTML(activeTab) {
     return `
-        <div class="cal-drawer-overlay" onclick="if(event.target===this){window.toggleCalDrawer();}">
-            <div class="cal-drawer-panel" onclick="event.stopPropagation()">
-                <div style="font-weight:800;font-size:1rem;margin-bottom:14px;">Student Calendar</div>
-                <div class="cal-drawer-item" onclick="window.openAllEventsView()">
-                    <span>📅</span> <span>All events</span> <span class="dot"></span>
-                </div>
-                <div class="cal-drawer-item" onclick="window.openSubjectsView()">
-                    <span>📘</span> <span>Subjects</span>
-                </div>
-                <div class="cal-drawer-item" onclick="window.openTimetableView()">
-                    <span>🕒</span> <span>Timetable</span>
-                </div>
-                <div class="cal-drawer-item" onclick="window.renderWeekView()">
-                    <span>📊</span> <span>Week view</span>
-                </div>
-                <div class="cal-drawer-item" onclick="window.renderSchoolCalendar()">
-                    <span>🗓️</span> <span>Calendar (Month)</span>
-                </div>
-                <div class="cal-drawer-item" onclick="window.toggleCalDrawer()" style="border-bottom:none;margin-top:12px;color:#ef4444;">
-                    ✕ Close
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function getMainTopbarHTML(activeTab) {
-    return `
-        <div class="cal-main-topbar">
-            <button class="cal-drawer-btn" onclick="window.toggleCalDrawer()" title="Calendar menu">☰</button>
+        <div class="cal-top-nav">
             <div class="view-toggle">
                 <button class="toggle-btn ${activeTab === 'week' ? 'active' : ''}" onclick="window.renderWeekView()">Week</button>
                 <button class="toggle-btn ${activeTab === 'month' ? 'active' : ''}" onclick="window.renderSchoolCalendar()">Calendar</button>
+            </div>
+            <div class="cal-subnav">
+                <button class="cal-subnav-btn" onclick="window.openAllEventsView()">All Events</button>
+                <button class="cal-subnav-btn" onclick="window.openModulesView()">Modules</button>
+                <button class="cal-subnav-btn" onclick="window.openTimetableView()">Timetable</button>
             </div>
         </div>
     `;
@@ -1322,7 +1574,6 @@ function getBinderIconHTML(text) {
    1. MONTH VIEW
    ============================================================ */
 export function renderSchoolCalendar() {
-    calDrawerOpen = false;
     selectedSchoolView = 'month';
     renderMonthViewInternal();
 }
@@ -1330,6 +1581,7 @@ export function renderSchoolCalendar() {
 function renderMonthViewInternal() {
     const container = document.getElementById('view-school-calendar');
     if (!container) return;
+    fixContainerLayout(container);
 
     const events = calEvents;
     const year = calCurrentDate.getFullYear();
@@ -1342,9 +1594,9 @@ function renderMonthViewInternal() {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
     let gridHTML = `
-        ${getMainTopbarHTML('month')}
+        ${getTopNavHTML('month')}
         <div class="calendar-layout">
-            <div class="calendar-left panel">
+            <div class="calendar-left">
                 <div class="cal-header">
                     <button class="cal-nav-btn" onclick="changeSchoolMonth(-1)">‹</button>
                     <h2>${monthNames[month]} ${year}</h2>
@@ -1377,8 +1629,13 @@ function renderMonthViewInternal() {
             const c = getEventColor(targetEvent);
             const isAssess = isAssessmentEvent(targetEvent);
             const bw = isAssess ? '3px' : '2px';
-            circleStyle = `style="border:${bw} solid ${c};color:#fff;${!upcomingEv ? 'opacity:0.6;' : ''}${isSelected ? 'background:'+c+'33;' : ''}"`;
-            cellBgStyle = `style="background:${c}18;border-color:${isSelected ? '#ff8c00' : 'var(--cal-border)'};"`;
+
+            if (isToday) {
+                circleStyle = `style="border:${bw} solid ${c}; background:#ff8c00; color:#ffffff;"`;
+            } else {
+                circleStyle = `style="border:${bw} solid ${c}; background:${isSelected ? c + '33' : 'transparent'}; color:var(--cal-text); ${!upcomingEv ? 'opacity:0.7;' : ''}"`;
+            }
+            cellBgStyle = `style="background:${c}18; border-color:${isSelected ? '#ff8c00' : 'var(--cal-grid-border)'};"`;
         } else if (isSelected) {
             cellBgStyle = `style="border-color:#ff8c00;"`;
         }
@@ -1392,13 +1649,13 @@ function renderMonthViewInternal() {
     gridHTML += `</div></div>`;
 
     let listHTML = `
-        <div class="calendar-right panel">
+        <div class="calendar-right">
             <div class="cal-list-header" style="display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3>Events</h3>
                     <p>${monthNames[month]} ${year}${calSelectedDay ? ' · Day ' + calSelectedDay : ''}</p>
                 </div>
-                ${calSelectedDay ? `<button onclick="window.clearMonthDay()" style="background:none;border:none;color:#ff8c00;cursor:pointer;font-size:0.72rem;font-weight:700;">Clear</button>` : ''}
+                ${calSelectedDay ? `<button onclick="window.clearMonthDay()" style="background:none;border:none;color:#ff8c00;cursor:pointer;font-size:0.72rem;font-weight:800;">Clear</button>` : ''}
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;">
     `;
@@ -1434,10 +1691,10 @@ function renderMonthViewInternal() {
         <div class="cal-shell">
             ${gridHTML}
             ${listHTML}
-            ${getDrawerHTML()}
             <button class="fab-btn" title="Add Event" onclick="window.openQuickAddPicker()">+</button>
         </div>
     `;
+    fixContainerLayout(container);
 }
 
 window.selectMonthDay = function(day) {
@@ -1458,7 +1715,6 @@ window.changeSchoolMonth = function(dir) {
    2. WEEK VIEW
    ============================================================ */
 export function renderWeekView() {
-    calDrawerOpen = false;
     selectedSchoolView = 'week';
     renderWeekViewInternal();
 }
@@ -1466,6 +1722,7 @@ export function renderWeekView() {
 function renderWeekViewInternal() {
     const container = document.getElementById('view-school-calendar');
     if (!container) return;
+    fixContainerLayout(container);
 
     const today = new Date();
     const currentDay = today.getDay() === 0 ? 6 : today.getDay() - 1;
@@ -1601,7 +1858,7 @@ function renderWeekViewInternal() {
 
     container.innerHTML = `
         <div class="cal-shell">
-            ${getMainTopbarHTML('week')}
+            ${getTopNavHTML('week')}
 
             <div class="week-split-layout">
                 <div class="week-left-panel">
@@ -1633,14 +1890,25 @@ function renderWeekViewInternal() {
                 </div>
             </div>
 
-            ${getDrawerHTML()}
             <button class="fab-btn" title="Add Event" onclick="window.openQuickAddPicker()">+</button>
         </div>
     `;
+    fixContainerLayout(container);
 
+    // Auto-scroll to earliest event hour (or 07:00)
     setTimeout(() => {
         const sc = document.getElementById('week-scroll-container');
-        if (sc) sc.scrollTop = 7 * 60;
+        if (!sc) return;
+        let earliestHour = 7;
+        weekEvents.forEach(e => {
+            const t = timeToMinutes(getEventStartTimeStr(e) || '08:00');
+            earliestHour = Math.min(earliestHour, Math.floor(t / 60));
+        });
+        calTimetable.forEach(c => {
+            const t = timeToMinutes(c.startTime || '08:00');
+            earliestHour = Math.min(earliestHour, Math.floor(t / 60));
+        });
+        sc.scrollTop = Math.max(0, earliestHour) * 60;
     }, 40);
 
     const prevBtn = document.getElementById('btn-prev-week');
@@ -1672,9 +1940,13 @@ window.openQuickAddPicker = function() {
     const html = `
         <div id="quickAddModal" class="cal-modal-overlay" onclick="if(event.target===this)window.closeCalModal('quickAddModal')">
             <div class="cal-modal-card" style="max-width:340px;">
+                <div class="cal-modal-header">
+                    <h3>Add New</h3>
+                    <button onclick="window.closeCalModal('quickAddModal')">✕</button>
+                </div>
                 <button class="quick-pick-btn" onclick="window.closeCalModal('quickAddModal');window.openEventFormModal('${todayStr}')">Today</button>
                 <button class="quick-pick-btn" onclick="window.closeCalModal('quickAddModal');window.openEventFormModal('${tomorrowStr}')">Tomorrow</button>
-                <button class="quick-pick-btn" onclick="window.closeCalModal('quickAddModal');window.openEventFormModal('')" style="border-bottom:none;">Other</button>
+                <button class="quick-pick-btn" onclick="window.closeCalModal('quickAddModal');window.openEventFormModal('')">Other</button>
             </div>
         </div>
     `;
@@ -1682,7 +1954,7 @@ window.openQuickAddPicker = function() {
 };
 
 /* ============================================================
-   EVENT FORM MODAL
+   EVENT FORM MODAL (NATIVE HEADER, NO BLUE)
    ============================================================ */
 window.openEventFormModal = function(defaultDateStr, eventId) {
     removeModal('eventFormModal');
@@ -1695,7 +1967,7 @@ window.openEventFormModal = function(defaultDateStr, eventId) {
     const endVal = existing ? getEventEndTimeStr(existing) : '';
     const typeVal = existing && existing.type ? existing.type : 'Other';
     const titleVal = existing ? (existing.title || '') : '';
-    const subjectVal = existing ? (existing.subject || existing.module || '') : '';
+    const moduleVal = existing ? (existing.module || existing.subject || '') : '';
     const descVal = existing ? (existing.description || '') : '';
     const colorVal = existing ? getEventColor(existing) : '#8b5a42';
     const repeatVal = existing && existing.repeat ? existing.repeat : 'Does not repeat';
@@ -1704,23 +1976,23 @@ window.openEventFormModal = function(defaultDateStr, eventId) {
         ? [...existing.reminders]
         : [];
 
-    const subjectOptions = [`<option value="">Optional</option>`]
-        .concat(calSubjects.map(s => {
+    const moduleOptions = [`<option value="">Optional</option>`]
+        .concat(calModules.map(s => {
             const name = s.code || s.name || s.title || '';
-            const full = s.fullName || s.name || '';
-            return `<option value="${escapeAttr(name)}" ${subjectVal === name || subjectVal === full ? 'selected' : ''}>${escapeHtml(name)}${full && full !== name ? ' - ' + escapeHtml(full) : ''}</option>`;
+            const full = s.fullName || '';
+            return `<option value="${escapeAttr(name)}" ${moduleVal === name || moduleVal === full ? 'selected' : ''}>${escapeHtml(name)}${full && full !== name ? ' - ' + escapeHtml(full) : ''}</option>`;
         }))
         .join('');
 
     const html = `
         <div id="eventFormModal" class="cal-modal-overlay" onclick="if(event.target===this)window.closeCalModal('eventFormModal')">
             <div class="cal-modal-card">
-                <div class="cal-modal-blue-header">
+                <div class="cal-modal-header">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <button onclick="window.closeCalModal('eventFormModal')">←</button>
-                        <h3>${existing ? 'Event' : 'New event'}</h3>
+                        <h3>${existing ? 'Event' : 'New Event'}</h3>
                     </div>
-                    <button onclick="window.saveEventForm()">SAVE</button>
+                    <button class="modal-save-btn" onclick="window.saveEventForm()">SAVE</button>
                 </div>
                 <div class="cal-modal-body">
                     <div class="cal-form-block">
@@ -1740,7 +2012,7 @@ window.openEventFormModal = function(defaultDateStr, eventId) {
                     </div>
 
                     <div class="cal-form-block">
-                        <button type="button" id="evAddEndBtn" onclick="window.toggleEventEndTime()" style="background:none;border:none;color:var(--cal-muted);font-size:0.76rem;cursor:pointer;padding:0;">${endVal ? 'End time' : '+ Add end time?'}</button>
+                        <button type="button" id="evAddEndBtn" onclick="window.toggleEventEndTime()" style="background:none;border:none;color:var(--cal-accent);font-size:0.78rem;font-weight:700;cursor:pointer;padding:0;">${endVal ? 'End time' : '+ Add end time?'}</button>
                         <div id="evEndTimeWrap" style="margin-top:8px;display:${endVal ? 'block' : 'none'};">
                             <label class="cal-form-label">End time</label>
                             <input id="evFormEnd" class="cal-form-input" type="time" value="${escapeAttr(endVal)}">
@@ -1758,8 +2030,8 @@ window.openEventFormModal = function(defaultDateStr, eventId) {
                     </div>
 
                     <div class="cal-form-block">
-                        <label class="cal-form-label">Subject</label>
-                        <select id="evFormSubject" class="cal-form-select">${subjectOptions}</select>
+                        <label class="cal-form-label">Module</label>
+                        <select id="evFormSubject" class="cal-form-select">${moduleOptions}</select>
                     </div>
 
                     <div class="cal-form-block">
@@ -1794,7 +2066,7 @@ window.openEventFormModal = function(defaultDateStr, eventId) {
                         </div>
                     </div>
 
-                    ${existing ? `<button onclick="window.deleteEventFromForm('${existing.id}')" style="width:100%;margin-top:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.5);color:#ef4444;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">Delete event</button>` : ''}
+                    ${existing ? `<button onclick="window.deleteEventFromForm('${existing.id}')" style="width:100%;margin-top:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.5);color:#ef4444;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;">Delete event</button>` : ''}
                 </div>
             </div>
         </div>
@@ -1836,7 +2108,7 @@ window.saveEventForm = function() {
     const endWrapVisible = document.getElementById('evEndTimeWrap')?.style.display !== 'none';
     const endTime = endWrapVisible ? (document.getElementById('evFormEnd')?.value || '') : '';
     const repeat = document.getElementById('evFormRepeat')?.value || 'Does not repeat';
-    const subject = document.getElementById('evFormSubject')?.value || '';
+    const moduleVal = document.getElementById('evFormSubject')?.value || '';
     const type = document.getElementById('evFormType')?.value || 'Other';
     const colorInput = document.getElementById('evFormColor')?.value || '#8b5a42';
     const description = (document.getElementById('evFormDesc')?.value || '').trim();
@@ -1858,8 +2130,8 @@ window.saveEventForm = function() {
         ...(existing || {}),
         id,
         title,
-        subject,
-        module: subject || existing?.module || 'General',
+        subject: moduleVal,
+        module: moduleVal || existing?.module || 'General',
         date,
         startTime,
         endTime,
@@ -1874,11 +2146,8 @@ window.saveEventForm = function() {
         updatedAt: Date.now()
     };
 
-    if (existing) {
-        calEvents = calEvents.map(e => e.id === id ? ev : e);
-    } else {
-        calEvents = [...calEvents, ev];
-    }
+    if (existing) calEvents = calEvents.map(e => e.id === id ? ev : e);
+    else calEvents = [...calEvents, ev];
     window.appEvents = calEvents;
 
     saveEvent(ev).then(() => {
@@ -1923,23 +2192,23 @@ window.openEventDetailById = function(id) {
     const html = `
         <div id="eventDetailModal" class="cal-modal-overlay" onclick="if(event.target===this)window.closeCalModal('eventDetailModal')">
             <div class="cal-modal-card">
-                <div class="cal-modal-blue-header">
+                <div class="cal-modal-header">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <button onclick="window.closeCalModal('eventDetailModal')">←</button>
                         <h3>Event</h3>
                     </div>
-                    <div style="display:flex;gap:10px;">
-                        <button onclick="window.deleteEventFromDetail('${ev.id}')">DELETE</button>
-                        <button onclick="window.editEventFromDetail('${ev.id}')">EDIT</button>
+                    <div style="display:flex;gap:8px;">
+                        <button onclick="window.deleteEventFromDetail('${ev.id}')" style="color:#ef4444;">DELETE</button>
+                        <button class="modal-save-btn" onclick="window.editEventFromDetail('${ev.id}')">EDIT</button>
                     </div>
                 </div>
                 <div class="cal-modal-body">
-                    <label style="display:flex;align-items:center;gap:9px;font-weight:700;margin-bottom:14px;cursor:pointer;">
-                        <input type="checkbox" ${ev.completed ? 'checked' : ''} onchange="window.toggleEventCompleted('${ev.id}', this.checked)" style="width:18px;height:18px;accent-color:#2b8fd9;">
+                    <label style="display:flex;align-items:center;gap:9px;font-weight:800;margin-bottom:14px;cursor:pointer;color:var(--cal-text);">
+                        <input type="checkbox" ${ev.completed ? 'checked' : ''} onchange="window.toggleEventCompleted('${ev.id}', this.checked)" style="width:18px;height:18px;accent-color:#ff8c00;">
                         Completed
                     </label>
 
-                    <div style="text-align:center;font-weight:700;margin:10px 0 16px;color:var(--cal-text);display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <div style="text-align:center;font-weight:800;margin:10px 0 16px;color:var(--cal-text);display:flex;align-items:center;justify-content:center;gap:8px;">
                         <span style="width:11px;height:11px;border-radius:50%;background:${color};display:inline-block;"></span>
                         ${escapeHtml(typeLabel)}
                     </div>
@@ -1949,8 +2218,8 @@ window.openEventDetailById = function(id) {
                         <div class="detail-value big">${escapeHtml(ev.title || 'Event')}</div>
                     </div>
                     <div class="detail-row">
-                        <div class="detail-label">Subject</div>
-                        <div class="detail-value">${escapeHtml(ev.subject || ev.module || '—')}</div>
+                        <div class="detail-label">Module</div>
+                        <div class="detail-value">${escapeHtml(ev.module || ev.subject || '—')}</div>
                     </div>
                     <div class="detail-row">
                         <div class="detail-label">Description</div>
@@ -2010,6 +2279,7 @@ window.deleteEventFromDetail = function(id) {
 function renderAllEventsInternal() {
     const container = document.getElementById('view-school-calendar');
     if (!container) return;
+    fixContainerLayout(container);
 
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2122,10 +2392,10 @@ function renderAllEventsInternal() {
 
                 <div class="cal-list-body">${listHTML}</div>
             </div>
-            ${getDrawerHTML()}
             <button class="fab-btn" title="Add Event" onclick="window.openQuickAddPicker()">+</button>
         </div>
     `;
+    fixContainerLayout(container);
 }
 
 window.toggleEventsSearch = function() {
@@ -2149,23 +2419,24 @@ window.onEventsSearchInput = function(val) {
 };
 
 /* ============================================================
-   4. SUBJECTS VIEW
+   4. MODULES VIEW (VARSITY TERM)
    ============================================================ */
-function renderSubjectsInternal() {
+function renderModulesInternal() {
     const container = document.getElementById('view-school-calendar');
     if (!container) return;
+    fixContainerLayout(container);
 
     let rows = '';
-    if (calSubjects.length === 0) {
-        rows = getBinderIconHTML('No subjects yet. Tap + to add.');
+    if (calModules.length === 0) {
+        rows = getBinderIconHTML('No modules yet. Tap + to add.');
     } else {
-        calSubjects.forEach(s => {
-            const code = s.code || s.name || s.title || 'Subject';
+        calModules.forEach(s => {
+            const code = s.code || s.name || s.title || 'Module';
             const col = s.color || '#ff8c00';
             rows += `
-                <div class="subject-row" onclick="window.openSubjectModal('${s.id}')">
+                <div class="module-row" onclick="window.openModuleModal('${s.id}')">
                     <span>${escapeHtml(code)}</span>
-                    <span class="subject-color-bar" style="background:${col};"></span>
+                    <span class="module-color-bar" style="background:${col};"></span>
                 </div>
             `;
         });
@@ -2178,56 +2449,56 @@ function renderSubjectsInternal() {
                     <div class="cal-subheader-left">
                         <button class="cal-subheader-btn" onclick="window.calGoBack()">←</button>
                         <div>
-                            <h2>Subjects</h2>
-                            <p>${calSubjects.length} subject${calSubjects.length === 1 ? '' : 's'}</p>
+                            <h2>Modules</h2>
+                            <p>${calModules.length} module${calModules.length === 1 ? '' : 's'}</p>
                         </div>
                     </div>
                 </div>
                 <div class="cal-list-body" style="padding-left:0;padding-right:0;">${rows}</div>
             </div>
-            ${getDrawerHTML()}
-            <button class="fab-btn" title="Add Subject" onclick="window.openSubjectModal()">+</button>
+            <button class="fab-btn" title="Add Module" onclick="window.openModuleModal()">+</button>
         </div>
     `;
+    fixContainerLayout(container);
 }
 
-window.openSubjectModal = function(subjectId) {
-    removeModal('subjectModal');
-    _editingSubjectId = subjectId || null;
-    const existing = subjectId ? calSubjects.find(s => s.id === subjectId) : null;
+window.openModuleModal = function(moduleId) {
+    removeModal('moduleModal');
+    _editingModuleId = moduleId || null;
+    const existing = moduleId ? calModules.find(s => s.id === moduleId) : null;
     const codeVal = existing ? (existing.code || existing.name || existing.title || '') : '';
     const fullVal = existing ? (existing.fullName || '') : '';
     const colorVal = existing ? (existing.color || '#ff8c00') : '#22c55e';
 
     const html = `
-        <div id="subjectModal" class="cal-modal-overlay" onclick="if(event.target===this)window.closeCalModal('subjectModal')">
+        <div id="moduleModal" class="cal-modal-overlay" onclick="if(event.target===this)window.closeCalModal('moduleModal')">
             <div class="cal-modal-card">
-                <div class="cal-modal-blue-header">
+                <div class="cal-modal-header">
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <button onclick="window.closeCalModal('subjectModal')">←</button>
-                        <h3>${existing ? 'Edit Subject' : 'New Subject'}</h3>
+                        <button onclick="window.closeCalModal('moduleModal')">←</button>
+                        <h3>${existing ? 'Edit Module' : 'New Module'}</h3>
                     </div>
-                    <button onclick="window.saveSubjectForm()">SAVE</button>
+                    <button class="modal-save-btn" onclick="window.saveModuleForm()">SAVE</button>
                 </div>
                 <div class="cal-modal-body">
                     <div class="cal-form-block">
-                        <label class="cal-form-label">Subject code / name</label>
-                        <input id="subFormCode" class="cal-form-input" type="text" value="${escapeAttr(codeVal)}" placeholder="e.g. MTHS 211">
+                        <label class="cal-form-label">Module code / name</label>
+                        <input id="modFormCode" class="cal-form-input" type="text" value="${escapeAttr(codeVal)}" placeholder="e.g. MTHS 211">
                     </div>
                     <div class="cal-form-block">
                         <label class="cal-form-label">Full name (optional)</label>
-                        <input id="subFormFull" class="cal-form-input" type="text" value="${escapeAttr(fullVal)}" placeholder="e.g. Calculus">
+                        <input id="modFormFull" class="cal-form-input" type="text" value="${escapeAttr(fullVal)}" placeholder="e.g. Calculus">
                     </div>
                     <div class="cal-form-block">
                         <label class="cal-form-label">Color</label>
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <input id="subFormColor" type="color" value="${escapeAttr(colorVal)}" style="width:44px;height:36px;border-radius:8px;border:1px solid var(--cal-border);background:var(--cal-input-bg);padding:3px;cursor:pointer;flex-shrink:0;">
+                            <input id="modFormColor" type="color" value="${escapeAttr(colorVal)}" style="width:44px;height:36px;border-radius:8px;border:1px solid var(--cal-border);background:var(--cal-input-bg);padding:3px;cursor:pointer;flex-shrink:0;">
                             <div class="color-swatches">
-                                ${COLOR_PRESETS.map(c => `<span class="color-swatch" style="background:${c}" onclick="document.getElementById('subFormColor').value='${c}'"></span>`).join('')}
+                                ${COLOR_PRESETS.map(c => `<span class="color-swatch" style="background:${c}" onclick="document.getElementById('modFormColor').value='${c}'"></span>`).join('')}
                             </div>
                         </div>
                     </div>
-                    ${existing ? `<button onclick="window.deleteSubjectFromForm('${existing.id}')" style="width:100%;margin-top:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.5);color:#ef4444;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">Delete subject</button>` : ''}
+                    ${existing ? `<button onclick="window.deleteModuleFromForm('${existing.id}')" style="width:100%;margin-top:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.5);color:#ef4444;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;">Delete module</button>` : ''}
                 </div>
             </div>
         </div>
@@ -2235,46 +2506,51 @@ window.openSubjectModal = function(subjectId) {
     document.body.insertAdjacentHTML('beforeend', html);
 };
 
-window.saveSubjectForm = function() {
-    const code = (document.getElementById('subFormCode')?.value || '').trim();
-    const fullName = (document.getElementById('subFormFull')?.value || '').trim();
-    const color = document.getElementById('subFormColor')?.value || '#22c55e';
-    if (!code) { alert('Please enter the subject code or name.'); return; }
+// Compatibility aliases for old function names
+window.openSubjectModal = window.openModuleModal;
 
-    const existing = _editingSubjectId ? calSubjects.find(s => s.id === _editingSubjectId) : null;
-    const id = existing ? existing.id : ('sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+window.saveModuleForm = function() {
+    const code = (document.getElementById('modFormCode')?.value || '').trim();
+    const fullName = (document.getElementById('modFormFull')?.value || '').trim();
+    const color = document.getElementById('modFormColor')?.value || '#22c55e';
+    if (!code) { alert('Please enter the module code or name.'); return; }
 
-    const subject = {
+    const existing = _editingModuleId ? calModules.find(s => s.id === _editingModuleId) : null;
+    const id = existing ? existing.id : ('mod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+
+    const mod = {
         ...(existing || {}),
         id,
         code,
         name: code,
-        fullName: fullName || code,
+        fullName: fullName || existing?.fullName || code,
         color,
         updatedAt: Date.now()
     };
 
-    if (existing) calSubjects = calSubjects.map(s => s.id === id ? subject : s);
-    else calSubjects = [...calSubjects, subject];
+    if (existing) calModules = calModules.map(s => s.id === id ? mod : s);
+    else calModules = [...calModules, mod];
 
-    saveSubject(subject).then(() => {
-        removeModal('subjectModal');
-        _editingSubjectId = null;
-        renderSubjectsInternal();
-        showToast(existing ? 'Subject updated' : 'Subject added');
+    saveModule(mod).then(() => {
+        removeModal('moduleModal');
+        _editingModuleId = null;
+        renderModulesInternal();
+        showToast(existing ? 'Module updated' : 'Module added');
     });
 };
+window.saveSubjectForm = window.saveModuleForm;
 
-window.deleteSubjectFromForm = function(id) {
-    if (!confirm('Delete this subject?')) return;
-    calSubjects = calSubjects.filter(s => s.id !== id);
-    deleteSubject(id).then(() => {
-        removeModal('subjectModal');
-        _editingSubjectId = null;
-        renderSubjectsInternal();
-        showToast('Subject deleted');
+window.deleteModuleFromForm = function(id) {
+    if (!confirm('Delete this module?')) return;
+    calModules = calModules.filter(s => s.id !== id);
+    deleteModule(id).then(() => {
+        removeModal('moduleModal');
+        _editingModuleId = null;
+        renderModulesInternal();
+        showToast('Module deleted');
     });
 };
+window.deleteSubjectFromForm = window.deleteModuleFromForm;
 
 /* ============================================================
    5. TIMETABLE VIEW
@@ -2282,6 +2558,7 @@ window.deleteSubjectFromForm = function(id) {
 function renderTimetableInternal() {
     const container = document.getElementById('view-school-calendar');
     if (!container) return;
+    fixContainerLayout(container);
 
     const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -2329,7 +2606,7 @@ function renderTimetableInternal() {
                             <p>Weekly recurring classes</p>
                         </div>
                     </div>
-                    <button class="cal-subheader-btn" title="Settings" onclick="showToast('Timetable reminders are saved per class')">⚙️</button>
+                    <button class="cal-subheader-btn" title="Reminders" onclick="showToast('Timetable reminders are saved per class')">⚙️</button>
                 </div>
 
                 <div class="tt-page-grid-wrap" id="ttScrollArea">
@@ -2340,10 +2617,10 @@ function renderTimetableInternal() {
                     </div>
                 </div>
             </div>
-            ${getDrawerHTML()}
             <button class="fab-btn" title="Add Class" onclick="window.openTimetableModal()">+</button>
         </div>
     `;
+    fixContainerLayout(container);
 
     setTimeout(() => {
         const area = document.getElementById('ttScrollArea');
@@ -2359,30 +2636,30 @@ window.openTimetableModal = function(classId) {
     const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const dayVal = existing && existing.dayIndex !== undefined ? Number(existing.dayIndex) : 0;
     const titleVal = existing ? (existing.title || existing.lectureName || '') : '';
-    const subjectVal = existing ? (existing.subject || '') : '';
+    const moduleVal = existing ? (existing.subject || '') : '';
     const startVal = existing ? (existing.startTime || '07:00') : '07:00';
     const endVal = existing ? (existing.endTime || '09:00') : '09:00';
     const colorVal = existing ? (existing.color || '#22c55e') : '#22c55e';
 
     _timetableReminders = existing && Array.isArray(existing.reminders) ? [...existing.reminders] : [];
 
-    const subjectOptions = [`<option value="">Select subject (optional)</option>`]
-        .concat(calSubjects.map(s => {
+    const moduleOptions = [`<option value="">Select module (optional)</option>`]
+        .concat(calModules.map(s => {
             const name = s.code || s.name || s.title || '';
-            const full = s.fullName || s.name || '';
-            return `<option value="${escapeAttr(name)}" ${subjectVal === name || subjectVal === full ? 'selected' : ''}>${escapeHtml(name)}${full && full !== name ? ' - ' + escapeHtml(full) : ''}</option>`;
+            const full = s.fullName || '';
+            return `<option value="${escapeAttr(name)}" ${moduleVal === name || moduleVal === full ? 'selected' : ''}>${escapeHtml(name)}${full && full !== name ? ' - ' + escapeHtml(full) : ''}</option>`;
         }))
         .join('');
 
     const html = `
         <div id="timetableModal" class="cal-modal-overlay" onclick="if(event.target===this)window.closeCalModal('timetableModal')">
             <div class="cal-modal-card">
-                <div class="cal-modal-blue-header">
+                <div class="cal-modal-header">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <button onclick="window.closeCalModal('timetableModal')">←</button>
                         <h3>${existing ? 'Edit Class' : 'Add Timetable Class'}</h3>
                     </div>
-                    <button onclick="window.saveTimetableForm()">SAVE</button>
+                    <button class="modal-save-btn" onclick="window.saveTimetableForm()">SAVE</button>
                 </div>
                 <div class="cal-modal-body">
                     <div class="cal-form-block">
@@ -2393,8 +2670,8 @@ window.openTimetableModal = function(classId) {
                     </div>
 
                     <div class="cal-form-block">
-                        <label class="cal-form-label">Subject</label>
-                        <select id="ttFormSubject" class="cal-form-select">${subjectOptions}</select>
+                        <label class="cal-form-label">Module</label>
+                        <select id="ttFormSubject" class="cal-form-select">${moduleOptions}</select>
                     </div>
 
                     <div class="cal-form-block">
@@ -2430,7 +2707,7 @@ window.openTimetableModal = function(classId) {
                         </div>
                     </div>
 
-                    ${existing ? `<button onclick="window.deleteTimetableFromForm('${existing.id}')" style="width:100%;margin-top:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.5);color:#ef4444;padding:10px;border-radius:8px;font-weight:700;cursor:pointer;">Delete class</button>` : ''}
+                    ${existing ? `<button onclick="window.deleteTimetableFromForm('${existing.id}')" style="width:100%;margin-top:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.5);color:#ef4444;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;">Delete class</button>` : ''}
                 </div>
             </div>
         </div>
@@ -2447,13 +2724,13 @@ window.toggleTimetableReminder = function(rem, el) {
 
 window.saveTimetableForm = function() {
     const dayIndex = parseInt(document.getElementById('ttFormDay')?.value || '0', 10);
-    const subject = document.getElementById('ttFormSubject')?.value || '';
-    const title = (document.getElementById('ttFormTitle')?.value || '').trim() || subject;
+    const moduleVal = document.getElementById('ttFormSubject')?.value || '';
+    const title = (document.getElementById('ttFormTitle')?.value || '').trim() || moduleVal;
     const startTime = document.getElementById('ttFormStart')?.value || '07:00';
     const endTime = document.getElementById('ttFormEnd')?.value || '09:00';
     const color = document.getElementById('ttFormColor')?.value || '#22c55e';
 
-    if (!title && !subject) { alert('Please enter a lecture name or choose a subject.'); return; }
+    if (!title && !moduleVal) { alert('Please enter a lecture name or choose a module.'); return; }
 
     const existing = _editingTimetableId ? calTimetable.find(c => c.id === _editingTimetableId) : null;
     const id = existing ? existing.id : ('tt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
@@ -2462,9 +2739,9 @@ window.saveTimetableForm = function() {
         ...(existing || {}),
         id,
         dayIndex,
-        subject,
-        title: title || subject,
-        lectureName: title || subject,
+        subject: moduleVal,
+        title: title || moduleVal,
+        lectureName: title || moduleVal,
         startTime,
         endTime,
         color,
@@ -2595,7 +2872,7 @@ window.requestNotificationPermission = function() {
 function rerenderCurrentSchoolView() {
     if (selectedSchoolView === 'week') renderWeekViewInternal();
     else if (selectedSchoolView === 'events') renderAllEventsInternal();
-    else if (selectedSchoolView === 'subjects') renderSubjectsInternal();
+    else if (selectedSchoolView === 'modules') renderModulesInternal();
     else if (selectedSchoolView === 'timetable') renderTimetableInternal();
     else renderMonthViewInternal();
 }
