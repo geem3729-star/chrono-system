@@ -1351,9 +1351,9 @@ function renderMonthViewInternal() {
         <div class="calendar-layout">
             <div class="calendar-left panel">
                 <div class="cal-header">
-                    <button class="cal-nav-btn" onclick="changeSchoolMonth(-1)">â€¹</button>
+                    <button class="cal-nav-btn" onclick="changeSchoolMonth(-1)">&lsaquo;</button>
                     <h2>${monthNames[month]} ${year}</h2>
-                    <button class="cal-nav-btn" onclick="changeSchoolMonth(1)">â€º</button>
+                    <button class="cal-nav-btn" onclick="changeSchoolMonth(1)">&rsaquo;</button>
                 </div>
                 <div class="cal-grid">
                     <div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div>
@@ -1401,7 +1401,7 @@ function renderMonthViewInternal() {
             <div class="cal-list-header" style="display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3>Events</h3>
-                    <p>${monthNames[month]} ${year}${calSelectedDay ? ' Â· Day ' + calSelectedDay : ''}</p>
+                    <p>${monthNames[month]} ${year}${calSelectedDay ? ' &middot; Day ' + calSelectedDay : ''}</p>
                 </div>
                 ${calSelectedDay ? `<button onclick="window.clearMonthDay()" style="background:none;border:none;color:#ff8c00;cursor:pointer;font-size:0.72rem;font-weight:700;">Clear</button>` : ''}
             </div>
@@ -1426,7 +1426,7 @@ function renderMonthViewInternal() {
             const c = getEventColor(e);
             listHTML += `
                 <div class="cal-event-row" style="border-left:3px solid ${c};padding-left:9px;" onclick="window.openEventDetailById('${e.id}')">
-                    <div style="font-size:0.7rem;color:var(--cal-muted);">${dateStr}${e.startTime ? ' Â· ' + formatTimeHHMM(e.startTime) : ''}</div>
+                    <div style="font-size:0.7rem;color:var(--cal-muted);">${dateStr}${e.startTime ? ' &middot; ' + formatTimeHHMM(e.startTime) : ''}</div>
                     <div class="cal-event-title">${escapeHtml(e.title || 'Event')}</div>
                     <div class="cal-event-module" style="color:${c};">${escapeHtml(e.module || e.subject || e.type || 'General')}</div>
                 </div>
@@ -1595,7 +1595,7 @@ function renderWeekViewInternal() {
             rightListHTML += `
                 <div class="right-event-row" style="--event-color:${col};" onclick="window.openEventDetailById('${e.id}')">
                     <div>
-                        <div class="ret-time">${dayShort} ${dateStr}${tStr ? ' Â· ' + formatHHMM(e.startTime || tStr) : ''}</div>
+                        <div class="ret-time">${dayShort} ${dateStr}${tStr ? ' &middot; ' + formatHHMM(e.startTime || tStr) : ''}</div>
                         <div class="ret-title">${escapeHtml(e.title || 'Event')}</div>
                         <div class="ret-sub">${escapeHtml(e.module || e.subject || e.type || 'General')}</div>
                     </div>
@@ -1612,9 +1612,9 @@ function renderWeekViewInternal() {
                 <div class="week-left-panel">
                     <div class="week-header">
                         <div class="week-header-left">
-                            <button class="nav-arrow" id="btn-prev-week">â€¹</button>
+                            <button class="nav-arrow" id="btn-prev-week">&lsaquo;</button>
                             <div class="week-date-range">${dateRangeStr}</div>
-                            <button class="nav-arrow" id="btn-next-week">â€º</button>
+                            <button class="nav-arrow" id="btn-next-week">&rsaquo;</button>
                         </div>
                     </div>
 
@@ -2634,107 +2634,55 @@ window.editWeekEvent = function(title) {
     if (ev) window.openEventDetailById(ev.id);
 };
 
-/* ============================================================
-   PATCH #2D — One-time safe sidebar Heroicons (no loops)
-   ============================================================ */
-(function chronoSidebarOnce() {
-  const css = document.createElement('style');
-  css.id = 'chrono-sidebar-2d-css';
-  css.textContent = `
-    .chrono-hero-svg {
-      width: 19px !important; height: 19px !important;
-      stroke: currentColor !important; fill: none !important;
-      display: inline-block !important; vertical-align: middle !important;
-      margin-right: 10px !important; flex-shrink: 0 !important;
-    }
-    .sidebar-logo .chrono-hero-svg,
-    .golden-focus .chrono-hero-svg {
-      margin-right: 0 !important; width: 22px !important; height: 22px !important; stroke: #ff8c00 !important;
-    }
-  `;
-  if (!document.getElementById('chrono-sidebar-2d-css')) document.head.appendChild(css);
-
-  const P = {
-    sparkles: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>',
-    squares: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>',
-    book: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
-    clipboard: '<path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75"/>',
-    chart: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>',
-    calc: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z"/>',
-    badge: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/>',
-    calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
-    cap: '<path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.187A2.115 2.115 0 004.8 18.54a12.457 12.457 0 004.382 1.265c.985.084 1.98.13 2.98.13 1 0 1.995-.046 2.98-.13a12.456 12.456 0 004.382-1.265 2.115 2.115 0 001.031-2.206 60.436 60.436 0 00-.491-6.187m-1.455 0a48.667 48.667 0 00-2.5-.232c-1.07-.078-2.15-.12-3.24-.12-1.09 0-2.17.042-3.24.12a48.667 48.667 0 00-2.5.232m15.484 0l-6.746-1.54a1.125 1.125 0 00-.492 0l-6.746 1.54m15.484 0c.05.02.1.04.149.06M4.26 10.147L2.6 9.767a.75.75 0 01-.323-1.298L11.543 3.75a1.125 1.125 0 01.914 0l9.266 4.719a.75.75 0 01-.323 1.298l-1.66.38"/>',
-    clock: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>',
-    globe: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>',
-    study: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/>',
-    flag: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/>',
-    projects: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/>',
-    habits: '<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>',
-    notes: '<path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>',
-    resources: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/>'
+/* CLEAN SIDEBAR ICONS — one pass, no loops */
+(function chronoCleanIcons(){
+  const css=document.createElement('style');css.id='chrono-clean-icons-css';
+  css.textContent='.chrono-hero-svg{width:19px!important;height:19px!important;stroke:currentColor!important;fill:none!important;display:inline-block!important;vertical-align:middle!important;margin-right:10px!important;flex-shrink:0!important}';
+  if(!document.getElementById('chrono-clean-icons-css'))document.head.appendChild(css);
+  const P={
+    sp:'<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>',
+    sq:'<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>',
+    bk:'<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
+    cp:'<path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75"/>',
+    ch:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>',
+    cl:'<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z"/>',
+    bd:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/>',
+    ca:'<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
+    ac:'<path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.187A2.115 2.115 0 004.8 18.54a12.457 12.457 0 004.382 1.265c.985.084 1.98.13 2.98.13 1 0 1.995-.046 2.98-.13a12.456 12.456 0 004.382-1.265 2.115 2.115 0 001.031-2.206 60.436 60.436 0 00-.491-6.187"/>',
+    ck:'<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+    gl:'<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/>',
+    st:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08"/>',
+    fl:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/>',
+    pj:'<path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/>',
+    hb:'<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>',
+    nt:'<path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>',
+    rs:'<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/>'
   };
-
-  const MAP = [
-    ['Dashboard', P.squares], ['Grade Calculator', P.calc], ['Exam Eligibility', P.badge],
-    ['School Calendar', P.cap], ['My Calendar', P.calendar], ['Study Plan', P.study],
-    ['Assessments', P.clipboard], ['Countdowns', P.clock], ['Resources', P.resources],
-    ['Projects', P.projects], ['Modules', P.book], ['General', P.globe],
-    ['Habits', P.habits], ['Notes', P.notes], ['Marks', P.chart], ['Goals', P.flag]
-  ];
-
-  const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
-
-  function svg(path) {
-    return '<svg class="chrono-hero-svg" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
-  }
-
-  function runOnce() {
-    const sidebar = document.querySelector('.sidebar');
-    if (!sidebar || sidebar.dataset.heroDone === '1') return;
-    sidebar.dataset.heroDone = '1';
-
-    sidebar.querySelectorAll('button, a, [onclick], li').forEach(row => {
-      if (row.closest('.sidebar-logo') || row.closest('.golden-focus')) return;
-      if (row.querySelector('.chrono-hero-svg')) return;
-
-      const text = (row.textContent || '').replace(EMOJI, '').trim();
-      if (!text) return;
-
-      let icon = null;
-      for (const [label, path] of MAP) {
-        if (text === label || text.includes(label)) { icon = path; break; }
-      }
-      if (!icon) return;
-
-      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-      let n;
-      while ((n = walker.nextNode())) {
-        if (EMOJI.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(EMOJI, '').trim();
-        EMOJI.lastIndex = 0;
-      }
-
-      const wrap = document.createElement('span');
-      wrap.innerHTML = svg(icon);
-      row.insertBefore(wrap.firstChild, row.firstChild);
+  const MAP=[['Grade Calculator',P.cl],['Exam Eligibility',P.bd],['School Calendar',P.ac],['My Calendar',P.ca],['Study Plan',P.st],['Assessments',P.cp],['Countdowns',P.ck],['Resources',P.rs],['Projects',P.pj],['Dashboard',P.sq],['Modules',P.bk],['General',P.gl],['Habits',P.hb],['Notes',P.nt],['Marks',P.ch],['Goals',P.fl]];
+  const EMO=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
+  const svg=d=>'<svg class="chrono-hero-svg" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+  function run(){
+    const sb=document.querySelector('.sidebar');
+    if(!sb||sb.dataset.cleanIcons==='1')return;
+    sb.dataset.cleanIcons='1';
+    sb.querySelectorAll('svg.chrono-hero-svg').forEach(s=>s.remove());
+    sb.querySelectorAll('button,a,[onclick],li').forEach(row=>{
+      if(row.closest('.sidebar-logo')||row.closest('.golden-focus'))return;
+      if(row.querySelector('svg.chrono-hero-svg'))return;
+      const t=(row.textContent||'').replace(EMO,'').trim();
+      if(!t)return;
+      let d=null;
+      for(const [l,p] of MAP){if(t===l||t.includes(l)){d=p;break}}
+      if(!d)return;
+      const w=document.createTreeWalker(row,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(EMO.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(EMO,'').trim();EMO.lastIndex=0}
+      const s=document.createElement('span');s.innerHTML=svg(d);
+      row.insertBefore(s.firstChild,row.firstChild);
     });
-
-    const logo = document.querySelector('.sidebar-logo');
-    if (logo && !logo.querySelector('.chrono-hero-svg')) {
-      const crown = logo.querySelector('.crown') || logo;
-      const wrap = document.createElement('span');
-      wrap.innerHTML = svg(P.sparkles);
-      crown.appendChild(wrap.firstChild);
-    }
-    const focus = document.querySelector('.golden-focus');
-    if (focus && !focus.querySelector('.chrono-hero-svg')) {
-      const icon = focus.querySelector('.icon') || focus;
-      const wrap = document.createElement('span');
-      wrap.innerHTML = svg(P.sparkles);
-      icon.appendChild(wrap.firstChild);
-    }
+    const logo=document.querySelector('.sidebar-logo');
+    if(logo&&!logo.querySelector('svg.chrono-hero-svg')){const c=logo.querySelector('.crown')||logo;const w=document.createElement('span');w.innerHTML=svg(P.sp);c.appendChild(w.firstChild)}
+    const foc=document.querySelector('.golden-focus');
+    if(foc&&!foc.querySelector('svg.chrono-hero-svg')){const ic=foc.querySelector('.icon')||foc;const w=document.createElement('span');w.innerHTML=svg(P.sp);ic.appendChild(w.firstChild)}
   }
-
-  runOnce();
-  setTimeout(runOnce, 400);
-  setTimeout(runOnce, 1200);
+  run();setTimeout(run,400);setTimeout(run,1200);
 })();
