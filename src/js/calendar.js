@@ -3099,3 +3099,106 @@ window.editWeekEvent = function(title) {
   setInterval(applyAll, 700);
   new MutationObserver(applyAll).observe(document.body, { childList: true, subtree: true });
 })();
+/* ============================================================
+   PATCH #2B — Calendar top tabs Heroicons (text-matched)
+   ============================================================ */
+(function chronoTopTabsHeroicons() {
+  const P = {
+    week: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>',
+    calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
+    events: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/>',
+    modules: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
+    timetable: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+  };
+
+  const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
+
+  function svg(path) {
+    return `<svg class="cal-tab-svg" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;flex-shrink:0;">${path}</svg>`;
+  }
+
+  function decorateTabs() {
+    const container = document.getElementById('view-school-calendar');
+    if (!container) return;
+
+    container.querySelectorAll('.toggle-btn, .cal-subnav-btn').forEach(btn => {
+      const clean = (btn.textContent || '').replace(EMOJI_RE, '').trim();
+      let icon = null;
+      if (clean === 'Week') icon = P.week;
+      else if (clean === 'Calendar') icon = P.calendar;
+      else if (clean === 'All Events' || clean === 'All events') icon = P.events;
+      else if (clean === 'Modules' || clean === 'Subjects') icon = P.modules;
+      else if (clean === 'Timetable') icon = P.timetable;
+
+      if (!icon) return;
+      // Replace innerHTML only if not already our svg
+      if (btn.querySelector('svg.cal-tab-svg') && !EMOJI_RE.test(btn.textContent || '')) return;
+      btn.innerHTML = `${svg(icon)}<span>${clean}</span>`;
+    });
+  }
+
+  decorateTabs();
+  setTimeout(decorateTabs, 200);
+  setTimeout(decorateTabs, 700);
+  setInterval(decorateTabs, 1000);
+})();
+/* ============================================================
+   PATCH #2C — Final bulletproof calendar tab Heroicons
+   ============================================================ */
+(function chronoTabsFinal() {
+  const P = {
+    week: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>',
+    calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
+    events: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/>',
+    modules: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
+    timetable: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+  };
+
+  const EMOJI_CHARS = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
+
+  function cleanText(str) {
+    return (str || '').replace(EMOJI_CHARS, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function svg(path) {
+    return '<svg class="cal-tab-svg" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;flex-shrink:0;">' + path + '</svg>';
+  }
+
+  function iconFor(label) {
+    if (label === 'Week') return P.week;
+    if (label === 'Calendar') return P.calendar;
+    if (label === 'All Events' || label === 'All events') return P.events;
+    if (label === 'Modules' || label === 'Subjects') return P.modules;
+    if (label === 'Timetable') return P.timetable;
+    return null;
+  }
+
+  function decorate() {
+    const container = document.getElementById('view-school-calendar');
+    if (!container) return;
+    const buttons = container.querySelectorAll('.toggle-btn, .cal-subnav-btn');
+    let changed = 0;
+    buttons.forEach(btn => {
+      if (btn.closest('.cal-subnav-tabs')) { btn.remove(); return; }
+      const label = cleanText(btn.textContent || '');
+      const path = iconFor(label);
+      if (!path) return;
+
+      const hasSvg = btn.querySelector('svg.cal-tab-svg');
+      const hasEmoji = EMOJI_CHARS.test(btn.textContent || '');
+      EMOJI_CHARS.lastIndex = 0;
+      if (hasSvg && !hasEmoji) return;
+
+      btn.innerHTML = svg(path) + '<span>' + label + '</span>';
+      changed++;
+    });
+    if (changed > 0) console.log('[TABS HEROICON] fixed:', changed);
+  }
+
+  decorate();
+  setTimeout(decorate, 150);
+  setTimeout(decorate, 500);
+  setTimeout(decorate, 1200);
+  setInterval(decorate, 800);
+  new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
+})();
