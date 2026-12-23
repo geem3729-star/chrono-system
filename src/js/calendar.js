@@ -1,7 +1,7 @@
-import { auth, db, ref, set, onValue, onAuthStateChanged } from './firebase.js';
+﻿import { auth, db, ref, set, onValue, onAuthStateChanged } from './firebase.js';
 
 /* ============================================================
-   CHRONO SYSTEM — FULL SCHOOL CALENDAR / EVENTS / TIMETABLE
+   CHRONO SYSTEM â€” FULL SCHOOL CALENDAR / EVENTS / TIMETABLE
    ============================================================ */
 
 const weekCSS = `
@@ -951,8 +951,8 @@ if (!document.getElementById('chrono-calendar-css')) {
         }
         try { localStorage.setItem('goldenPlanTheme', t); } catch (e) {}
         document.querySelectorAll('#themeToggle, .theme-toggle, [onclick*="toggleTheme"], [onclick*="Theme"]').forEach(btn => {
-            if (btn.textContent && (btn.textContent.includes('☀') || btn.textContent.includes('🌙'))) {
-                btn.textContent = (t === 'light') ? '🌙' : '☀️';
+            if (btn.textContent && (btn.textContent.includes('â˜€') || btn.textContent.includes('ðŸŒ™'))) {
+                btn.textContent = (t === 'light') ? 'ðŸŒ™' : 'â˜€ï¸';
             }
         });
     }
@@ -1272,22 +1272,22 @@ function getDrawerHTML() {
             <div class="cal-drawer-panel" onclick="event.stopPropagation()">
                 <div style="font-weight:800;font-size:1rem;margin-bottom:14px;">Student Calendar</div>
                 <div class="cal-drawer-item" onclick="window.openAllEventsView()">
-                    <span>📅</span> <span>All events</span> <span class="dot"></span>
+                    <span>ðŸ“…</span> <span>All events</span> <span class="dot"></span>
                 </div>
                 <div class="cal-drawer-item" onclick="window.openSubjectsView()">
-                    <span>📘</span> <span>Subjects</span>
+                    <span>ðŸ“˜</span> <span>Subjects</span>
                 </div>
                 <div class="cal-drawer-item" onclick="window.openTimetableView()">
-                    <span>🕒</span> <span>Timetable</span>
+                    <span>ðŸ•’</span> <span>Timetable</span>
                 </div>
                 <div class="cal-drawer-item" onclick="window.renderWeekView()">
-                    <span>📊</span> <span>Week view</span>
+                    <span>ðŸ“Š</span> <span>Week view</span>
                 </div>
                 <div class="cal-drawer-item" onclick="window.renderSchoolCalendar()">
-                    <span>🗓️</span> <span>Calendar (Month)</span>
+                    <span>ðŸ—“ï¸</span> <span>Calendar (Month)</span>
                 </div>
                 <div class="cal-drawer-item" onclick="window.toggleCalDrawer()" style="border-bottom:none;margin-top:12px;color:#ef4444;">
-                    ✕ Close
+                    âœ• Close
                 </div>
             </div>
         </div>
@@ -1351,9 +1351,9 @@ function renderMonthViewInternal() {
         <div class="calendar-layout">
             <div class="calendar-left panel">
                 <div class="cal-header">
-                    <button class="cal-nav-btn" onclick="changeSchoolMonth(-1)">‹</button>
+                    <button class="cal-nav-btn" onclick="changeSchoolMonth(-1)">â€¹</button>
                     <h2>${monthNames[month]} ${year}</h2>
-                    <button class="cal-nav-btn" onclick="changeSchoolMonth(1)">›</button>
+                    <button class="cal-nav-btn" onclick="changeSchoolMonth(1)">â€º</button>
                 </div>
                 <div class="cal-grid">
                     <div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div>
@@ -1401,7 +1401,7 @@ function renderMonthViewInternal() {
             <div class="cal-list-header" style="display:flex;justify-content:space-between;align-items:center;">
                 <div>
                     <h3>Events</h3>
-                    <p>${monthNames[month]} ${year}${calSelectedDay ? ' · Day ' + calSelectedDay : ''}</p>
+                    <p>${monthNames[month]} ${year}${calSelectedDay ? ' Â· Day ' + calSelectedDay : ''}</p>
                 </div>
                 ${calSelectedDay ? `<button onclick="window.clearMonthDay()" style="background:none;border:none;color:#ff8c00;cursor:pointer;font-size:0.72rem;font-weight:700;">Clear</button>` : ''}
             </div>
@@ -1426,7 +1426,7 @@ function renderMonthViewInternal() {
             const c = getEventColor(e);
             listHTML += `
                 <div class="cal-event-row" style="border-left:3px solid ${c};padding-left:9px;" onclick="window.openEventDetailById('${e.id}')">
-                    <div style="font-size:0.7rem;color:var(--cal-muted);">${dateStr}${e.startTime ? ' · ' + formatTimeHHMM(e.startTime) : ''}</div>
+                    <div style="font-size:0.7rem;color:var(--cal-muted);">${dateStr}${e.startTime ? ' Â· ' + formatTimeHHMM(e.startTime) : ''}</div>
                     <div class="cal-event-title">${escapeHtml(e.title || 'Event')}</div>
                     <div class="cal-event-module" style="color:${c};">${escapeHtml(e.module || e.subject || e.type || 'General')}</div>
                 </div>
@@ -1484,7 +1484,7 @@ function renderWeekViewInternal() {
     endOfWeek.setHours(23, 59, 59, 999);
 
     const monthNamesShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const dateRangeStr = `${monthNamesShort[startOfWeek.getMonth()]} ${startOfWeek.getDate()} – ${monthNamesShort[endOfWeek.getMonth()]} ${endOfWeek.getDate()}`;
+    const dateRangeStr = `${monthNamesShort[startOfWeek.getMonth()]} ${startOfWeek.getDate()} â€“ ${monthNamesShort[endOfWeek.getMonth()]} ${endOfWeek.getDate()}`;
 
     let timeAxisHTML = '';
     for (let i = 0; i < 24; i++) {
@@ -1595,7 +1595,7 @@ function renderWeekViewInternal() {
             rightListHTML += `
                 <div class="right-event-row" style="--event-color:${col};" onclick="window.openEventDetailById('${e.id}')">
                     <div>
-                        <div class="ret-time">${dayShort} ${dateStr}${tStr ? ' · ' + formatHHMM(e.startTime || tStr) : ''}</div>
+                        <div class="ret-time">${dayShort} ${dateStr}${tStr ? ' Â· ' + formatHHMM(e.startTime || tStr) : ''}</div>
                         <div class="ret-title">${escapeHtml(e.title || 'Event')}</div>
                         <div class="ret-sub">${escapeHtml(e.module || e.subject || e.type || 'General')}</div>
                     </div>
@@ -1612,9 +1612,9 @@ function renderWeekViewInternal() {
                 <div class="week-left-panel">
                     <div class="week-header">
                         <div class="week-header-left">
-                            <button class="nav-arrow" id="btn-prev-week">‹</button>
+                            <button class="nav-arrow" id="btn-prev-week">â€¹</button>
                             <div class="week-date-range">${dateRangeStr}</div>
-                            <button class="nav-arrow" id="btn-next-week">›</button>
+                            <button class="nav-arrow" id="btn-next-week">â€º</button>
                         </div>
                     </div>
 
@@ -1722,7 +1722,7 @@ window.openEventFormModal = function(defaultDateStr, eventId) {
             <div class="cal-modal-card">
                 <div class="cal-modal-blue-header">
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <button onclick="window.closeCalModal('eventFormModal')">←</button>
+                        <button onclick="window.closeCalModal('eventFormModal')">â†</button>
                         <h3>${existing ? 'Event' : 'New event'}</h3>
                     </div>
                     <button onclick="window.saveEventForm()">SAVE</button>
@@ -1930,7 +1930,7 @@ window.openEventDetailById = function(id) {
             <div class="cal-modal-card">
                 <div class="cal-modal-blue-header">
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <button onclick="window.closeCalModal('eventDetailModal')">←</button>
+                        <button onclick="window.closeCalModal('eventDetailModal')">â†</button>
                         <h3>Event</h3>
                     </div>
                     <div style="display:flex;gap:10px;">
@@ -1955,11 +1955,11 @@ window.openEventDetailById = function(id) {
                     </div>
                     <div class="detail-row">
                         <div class="detail-label">Subject</div>
-                        <div class="detail-value">${escapeHtml(ev.subject || ev.module || '—')}</div>
+                        <div class="detail-value">${escapeHtml(ev.subject || ev.module || 'â€”')}</div>
                     </div>
                     <div class="detail-row">
                         <div class="detail-label">Description</div>
-                        <div class="detail-value" style="font-weight:400;">${escapeHtml(ev.description || '—')}</div>
+                        <div class="detail-value" style="font-weight:400;">${escapeHtml(ev.description || 'â€”')}</div>
                     </div>
                     <div class="cal-form-row" style="margin-top:14px;">
                         <div>
@@ -1968,7 +1968,7 @@ window.openEventDetailById = function(id) {
                         </div>
                         <div>
                             <div class="detail-label">Time</div>
-                            <div class="detail-value">${timeDisplay || '—'}</div>
+                            <div class="detail-value">${timeDisplay || 'â€”'}</div>
                         </div>
                     </div>
                     <div class="detail-row">
@@ -2059,7 +2059,7 @@ function renderAllEventsInternal() {
         const tStr = getEventStartTimeStr(e);
         const col = getEventColor(e);
         const circleBg = isLate ? '#ef4444' : (isCompleted ? '#9ca3af' : col);
-        const circleContent = isLate ? '!' : '□';
+        const circleContent = isLate ? '!' : 'â–¡';
         return `
             <div class="event-list-row" onclick="window.openEventDetailById('${e.id}')">
                 <div class="event-row-circle" style="background:${circleBg};">${circleContent}</div>
@@ -2112,13 +2112,13 @@ function renderAllEventsInternal() {
             <div class="cal-list-page">
                 <div class="cal-subheader">
                     <div class="cal-subheader-left">
-                        <button class="cal-subheader-btn" onclick="window.calGoBack()">←</button>
+                        <button class="cal-subheader-btn" onclick="window.calGoBack()">â†</button>
                         <div>
                             <h2>Events</h2>
                             <p>All events</p>
                         </div>
                     </div>
-                    <button class="cal-subheader-btn" onclick="window.toggleEventsSearch()" title="Search">🔍</button>
+                    <button class="cal-subheader-btn" onclick="window.toggleEventsSearch()" title="Search">ðŸ”</button>
                 </div>
 
                 <div id="eventsSearchBar" style="display:${calSearchOpen ? 'block' : 'none'};padding:8px 12px;border-bottom:1px solid var(--cal-border);">
@@ -2181,7 +2181,7 @@ function renderSubjectsInternal() {
             <div class="cal-list-page">
                 <div class="cal-subheader">
                     <div class="cal-subheader-left">
-                        <button class="cal-subheader-btn" onclick="window.calGoBack()">←</button>
+                        <button class="cal-subheader-btn" onclick="window.calGoBack()">â†</button>
                         <div>
                             <h2>Subjects</h2>
                             <p>${calSubjects.length} subject${calSubjects.length === 1 ? '' : 's'}</p>
@@ -2209,7 +2209,7 @@ window.openSubjectModal = function(subjectId) {
             <div class="cal-modal-card">
                 <div class="cal-modal-blue-header">
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <button onclick="window.closeCalModal('subjectModal')">←</button>
+                        <button onclick="window.closeCalModal('subjectModal')">â†</button>
                         <h3>${existing ? 'Edit Subject' : 'New Subject'}</h3>
                     </div>
                     <button onclick="window.saveSubjectForm()">SAVE</button>
@@ -2328,13 +2328,13 @@ function renderTimetableInternal() {
             <div class="cal-list-page">
                 <div class="cal-subheader">
                     <div class="cal-subheader-left">
-                        <button class="cal-subheader-btn" onclick="window.calGoBack()">←</button>
+                        <button class="cal-subheader-btn" onclick="window.calGoBack()">â†</button>
                         <div>
                             <h2>Timetable</h2>
                             <p>Weekly recurring classes</p>
                         </div>
                     </div>
-                    <button class="cal-subheader-btn" title="Settings" onclick="showToast('Timetable reminders are saved per class')">⚙️</button>
+                    <button class="cal-subheader-btn" title="Settings" onclick="showToast('Timetable reminders are saved per class')">âš™ï¸</button>
                 </div>
 
                 <div class="tt-page-grid-wrap" id="ttScrollArea">
@@ -2384,7 +2384,7 @@ window.openTimetableModal = function(classId) {
             <div class="cal-modal-card">
                 <div class="cal-modal-blue-header">
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <button onclick="window.closeCalModal('timetableModal')">←</button>
+                        <button onclick="window.closeCalModal('timetableModal')">â†</button>
                         <h3>${existing ? 'Edit Class' : 'Add Timetable Class'}</h3>
                     </div>
                     <button onclick="window.saveTimetableForm()">SAVE</button>
@@ -2633,282 +2633,32 @@ window.editWeekEvent = function(title) {
     const ev = calEvents.find(e => e.title === title);
     if (ev) window.openEventDetailById(ev.id);
 };
-/* ============================================================
-   PATCH #1: Rename Subjects -> Modules + clean tabs (no second drawer)
-   ============================================================ */
-(function chronoPatch1() {
-  const css = document.createElement('style');
-  css.id = 'chrono-patch1-css';
-  css.textContent = `
-    .cal-drawer-btn,
-    .cal-drawer-overlay { display: none !important; }
-    .cal-main-topbar {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      gap: 8px !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-    }
-  `;
-  if (!document.getElementById('chrono-patch1-css')) {
-    document.head.appendChild(css);
-  }
-
-  window.toggleCalDrawer = function() {};
-
-  function renameText(root) {
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        const p = node.parentElement;
-        if (p && (p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) return NodeFilter.FILTER_REJECT;
-        if (/Subject|subject/.test(node.nodeValue)) return NodeFilter.FILTER_ACCEPT;
-        return NodeFilter.FILTER_REJECT;
-      }
-    });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(n => {
-      let v = n.nodeValue;
-      v = v.replace(/New Subject/g, 'New Module');
-      v = v.replace(/Edit Subject/g, 'Edit Module');
-      v = v.replace(/Delete subject/g, 'Delete module');
-      v = v.replace(/Subject code \/ name/g, 'Module code / name');
-      v = v.replace(/Subjects/g, 'Modules');
-      v = v.replace(/subjects/g, 'modules');
-      v = v.replace(/Subject/g, 'Module');
-      v = v.replace(/subject/g, 'module');
-      n.nodeValue = v;
-    });
-  }
-
-  let busy = false;
-  function patchDOM() {
-    if (busy) return;
-    busy = true;
-    try {
-      const container = document.getElementById('view-school-calendar');
-      if (!container) return;
-
-      const topbar = container.querySelector('.cal-main-topbar');
-      if (topbar && !topbar.querySelector('.cal-subnav-tabs')) {
-        const tabs = document.createElement('div');
-        tabs.className = 'view-toggle cal-subnav-tabs';
-        tabs.innerHTML = `
-          <button class="toggle-btn" onclick="window.openAllEventsView()">All Events</button>
-          <button class="toggle-btn" onclick="window.openSubjectsView()">Modules</button>
-          <button class="toggle-btn" onclick="window.openTimetableView()">Timetable</button>
-        `;
-        topbar.appendChild(tabs);
-      }
-
-      container.querySelectorAll('.cal-drawer-btn').forEach(b => b.style.display = 'none');
-      renameText(container);
-      document.querySelectorAll('.cal-modal-overlay').forEach(m => renameText(m));
-    } finally {
-      setTimeout(() => { busy = false; }, 0);
-    }
-  }
-
-  const target = document.getElementById('view-school-calendar');
-  if (target) {
-    new MutationObserver(patchDOM).observe(target, { childList: true, subtree: true });
-  }
-  new MutationObserver(() => {
-    document.querySelectorAll('.cal-modal-overlay').forEach(m => renameText(m));
-  }).observe(document.body, { childList: true });
-
-  setTimeout(patchDOM, 100);
-  window.addEventListener('load', () => setTimeout(patchDOM, 100));
-})();
-/* PATCH 1B: hide duplicate top tab row added by patch 1 */
-(function chronoPatch1B() {
-  const css = document.createElement('style');
-  css.id = 'chrono-patch1b-css';
-  css.textContent = `
-    #view-school-calendar .cal-main-topbar .cal-subnav-tabs {
-      display: none !important;
-    }
-  `;
-  if (!document.getElementById('chrono-patch1b-css')) {
-    document.head.appendChild(css);
-  }
-
-  function cleanup() {
-    document.querySelectorAll('#view-school-calendar .cal-main-topbar .cal-subnav-tabs')
-      .forEach(el => el.remove());
-  }
-
-  cleanup();
-  setTimeout(cleanup, 200);
-  window.addEventListener('load', () => setTimeout(cleanup, 200));
-})();
-/* ============================================================
-   PATCH #1C: Fix duplicate tabs + attractive icon top nav
-   ============================================================ */
-(function chronoPatch1C() {
-  const css = document.createElement('style');
-  css.id = 'chrono-patch1c-css';
-  css.textContent = `
-    /* Hide duplicate row added by earlier patch */
-    #view-school-calendar .cal-main-topbar .cal-subnav-tabs {
-      display: none !important;
-    }
-
-    /* Make calendar top nav attractive */
-    #view-school-calendar .cal-main-topbar {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      gap: 10px !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      margin: 4px 0 12px 0 !important;
-      padding: 0 !important;
-    }
-
-    #view-school-calendar .view-toggle {
-      display: inline-flex !important;
-      align-items: center !important;
-      background: var(--cal-panel, #141414) !important;
-      border: 1px solid var(--cal-border, #2a2a2a) !important;
-      border-radius: 12px !important;
-      padding: 4px !important;
-      gap: 4px !important;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.18) !important;
-    }
-
-    #view-school-calendar .toggle-btn {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-      background: transparent !important;
-      border: none !important;
-      color: var(--cal-muted, #9ca3af) !important;
-      font-weight: 700 !important;
-      font-size: 0.78rem !important;
-      padding: 7px 12px !important;
-      border-radius: 8px !important;
-      cursor: pointer !important;
-      transition: all 0.18s ease !important;
-      white-space: nowrap !important;
-      line-height: 1 !important;
-    }
-
-    #view-school-calendar .toggle-btn:hover {
-      color: var(--cal-text, #fff) !important;
-      background: rgba(255, 140, 0, 0.10) !important;
-    }
-
-    #view-school-calendar .toggle-btn.active {
-      background: linear-gradient(135deg, #ff9d1a 0%, #ff7a00 100%) !important;
-      color: #ffffff !important;
-      box-shadow: 0 3px 10px rgba(255, 140, 0, 0.35) !important;
-    }
-
-    /* Add subtle divider between groups on desktop */
-    #view-school-calendar .cal-main-topbar > .view-toggle + .view-toggle {
-      margin-left: auto !important;
-    }
-
-    /* Modal header icons / buttons more attractive */
-    .cal-modal-header button {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 5px !important;
-      border-radius: 8px !important;
-    }
-
-    .cal-modal-header .modal-save-btn {
-      background: linear-gradient(135deg, #ff9d1a, #ff7a00) !important;
-      box-shadow: 0 2px 8px rgba(255,140,0,0.3) !important;
-    }
-
-    /* Empty state and event cards slight lift */
-    .empty-state-icon {
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25) !important;
-    }
-    .cal-event-row, .right-event-row {
-      transition: transform 0.12s ease, border-color 0.12s ease !important;
-    }
-    .cal-event-row:hover, .right-event-row:hover {
-      transform: translateY(-1px) !important;
-      border-color: #ff8c00 !important;
-    }
-
-    @media (max-width: 900px) {
-      #view-school-calendar .cal-main-topbar {
-        justify-content: center !important;
-        flex-direction: column !important;
-        gap: 8px !important;
-      }
-      #view-school-calendar .toggle-btn {
-        font-size: 0.72rem !important;
-        padding: 6px 10px !important;
-      }
-    }
-  `;
-  if (!document.getElementById('chrono-patch1c-css')) {
-    document.head.appendChild(css);
-  }
-
-  function decorateTabs() {
-    const container = document.getElementById('view-school-calendar');
-    if (!container) return;
-
-    // Remove duplicate patch-1 tab row
-    container.querySelectorAll('.cal-main-topbar .cal-subnav-tabs').forEach(el => el.remove());
-
-    // Add icons to existing buttons
-    const map = {
-      'Week': '📊 ',
-      'Calendar': '📅 ',
-      'All Events': '📋 ',
-      'All events': '📋 ',
-      'Modules': '📚 ',
-      'Subjects': '📚 ',
-      'Timetable': '⏰ '
-    };
-
-    container.querySelectorAll('.toggle-btn, .cal-subnav-btn').forEach(btn => {
-      const raw = (btn.textContent || '').trim();
-      const clean = raw.replace(/^[^\w]+/, '').trim();
-      if (map[clean] && !raw.includes(map[clean].trim())) {
-        btn.textContent = map[clean] + clean;
-      }
-    });
-
-    // Also add icons to subheader back/search/settings buttons if plain symbols
-    container.querySelectorAll('.cal-subheader-btn').forEach(btn => {
-      const t = (btn.textContent || '').trim();
-      if (t === '←') btn.title = 'Back';
-      if (t === '🔍') btn.title = 'Search';
-      if (t === '⚙️') btn.title = 'Reminders';
-    });
-  }
-
-  const target = document.getElementById('view-school-calendar');
-  if (target) {
-    new MutationObserver(decorateTabs).observe(target, { childList: true, subtree: true });
-  }
-
-  setTimeout(decorateTabs, 80);
-  setTimeout(decorateTabs, 300);
-  window.addEventListener('load', () => {
-    setTimeout(decorateTabs, 100);
-    setTimeout(decorateTabs, 400);
-  });
-})();
 
 /* ============================================================
-   PATCH #1G — Sidebar Heroicons (self-contained, forced)
+   PATCH #2D — One-time safe sidebar Heroicons (no loops)
    ============================================================ */
-(function chronoHeroiconsG() {
+(function chronoSidebarOnce() {
+  const css = document.createElement('style');
+  css.id = 'chrono-sidebar-2d-css';
+  css.textContent = `
+    .chrono-hero-svg {
+      width: 19px !important; height: 19px !important;
+      stroke: currentColor !important; fill: none !important;
+      display: inline-block !important; vertical-align: middle !important;
+      margin-right: 10px !important; flex-shrink: 0 !important;
+    }
+    .sidebar-logo .chrono-hero-svg,
+    .golden-focus .chrono-hero-svg {
+      margin-right: 0 !important; width: 22px !important; height: 22px !important; stroke: #ff8c00 !important;
+    }
+  `;
+  if (!document.getElementById('chrono-sidebar-2d-css')) document.head.appendChild(css);
+
   const P = {
-    sparkles: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/>',
+    sparkles: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>',
     squares: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>',
     book: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
-    clipboardCheck: '<path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75"/>',
+    clipboard: '<path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75"/>',
     chart: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>',
     calc: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z"/>',
     badge: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/>',
@@ -2916,7 +2666,7 @@ window.editWeekEvent = function(title) {
     cap: '<path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.187A2.115 2.115 0 004.8 18.54a12.457 12.457 0 004.382 1.265c.985.084 1.98.13 2.98.13 1 0 1.995-.046 2.98-.13a12.456 12.456 0 004.382-1.265 2.115 2.115 0 001.031-2.206 60.436 60.436 0 00-.491-6.187m-1.455 0a48.667 48.667 0 00-2.5-.232c-1.07-.078-2.15-.12-3.24-.12-1.09 0-2.17.042-3.24.12a48.667 48.667 0 00-2.5.232m15.484 0l-6.746-1.54a1.125 1.125 0 00-.492 0l-6.746 1.54m15.484 0c.05.02.1.04.149.06M4.26 10.147L2.6 9.767a.75.75 0 01-.323-1.298L11.543 3.75a1.125 1.125 0 01.914 0l9.266 4.719a.75.75 0 01-.323 1.298l-1.66.38"/>',
     clock: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>',
     globe: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>',
-    studyPlan: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"/>',
+    study: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/>',
     flag: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/>',
     projects: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/>',
     habits: '<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>',
@@ -2925,280 +2675,66 @@ window.editWeekEvent = function(title) {
   };
 
   const MAP = [
-    ['Dashboard', P.squares],
-    ['Modules', P.book],
-    ['Assessments', P.clipboardCheck],
-    ['Marks', P.chart],
-    ['Grade Calculator', P.calc],
-    ['Exam Eligibility', P.badge],
-    ['My Calendar', P.calendar],
-    ['School Calendar', P.cap],
-    ['Countdowns', P.clock],
-    ['General', P.globe],
-    ['Study Plan', P.studyPlan],
-    ['Goals', P.flag],
-    ['Projects', P.projects],
-    ['Habits', P.habits],
-    ['Notes', P.notes],
-    ['Resources', P.resources]
+    ['Dashboard', P.squares], ['Grade Calculator', P.calc], ['Exam Eligibility', P.badge],
+    ['School Calendar', P.cap], ['My Calendar', P.calendar], ['Study Plan', P.study],
+    ['Assessments', P.clipboard], ['Countdowns', P.clock], ['Resources', P.resources],
+    ['Projects', P.projects], ['Modules', P.book], ['General', P.globe],
+    ['Habits', P.habits], ['Notes', P.notes], ['Marks', P.chart], ['Goals', P.flag]
   ];
 
   const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
 
   function svg(path) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+    return '<svg class="chrono-hero-svg" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
   }
 
-  function run() {
-    let count = 0;
-    document.querySelectorAll('.nav-item').forEach(item => {
-      const iconEl = item.querySelector('.nav-icon');
-      const text = (item.textContent || '').replace(EMOJI, '').trim();
+  function runOnce() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar || sidebar.dataset.heroDone === '1') return;
+    sidebar.dataset.heroDone = '1';
 
-      // If an SVG already exists in this item, skip
-      if (item.querySelector('svg') && iconEl && iconEl.querySelector('svg')) return;
+    sidebar.querySelectorAll('button, a, [onclick], li').forEach(row => {
+      if (row.closest('.sidebar-logo') || row.closest('.golden-focus')) return;
+      if (row.querySelector('.chrono-hero-svg')) return;
 
-      let chosen = null;
+      const text = (row.textContent || '').replace(EMOJI, '').trim();
+      if (!text) return;
+
+      let icon = null;
       for (const [label, path] of MAP) {
-        if (text.includes(label)) { chosen = path; break; }
+        if (text === label || text.includes(label)) { icon = path; break; }
       }
-      if (!chosen) return;
-
-      if (iconEl) {
-        iconEl.innerHTML = svg(chosen);
-      } else {
-        const span = document.createElement('span');
-        span.className = 'nav-icon';
-        span.innerHTML = svg(chosen);
-        item.insertBefore(span, item.firstChild);
-      }
-
-      // Clean leftover emojis from direct text nodes
-      const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
-      const toFix = [];
-      let n;
-      while ((n = walker.nextNode())) {
-        if (EMOJI.test(n.nodeValue)) toFix.push(n);
-      }
-      toFix.forEach(t => { t.nodeValue = t.nodeValue.replace(EMOJI, '').trim(); });
-
-      count++;
-    });
-
-    const crown = document.querySelector('.sidebar-logo .crown');
-    if (crown && !crown.querySelector('svg')) crown.innerHTML = svg(P.sparkles);
-    const focus = document.querySelector('.golden-focus .icon');
-    if (focus && !focus.querySelector('svg')) focus.innerHTML = svg(P.sparkles);
-
-    if (count > 0) console.log('[HEROICON G] sidebar icons replaced:', count);
-  }
-
-  run();
-  setTimeout(run, 300);
-  setTimeout(run, 1000);
-  setInterval(run, 1200);
-})();
-/* ============================================================
-   PATCH #1H — Sidebar Heroicons via CSS mask (bulletproof)
-   Does not replace innerHTML; hides emoji and draws SVG mask
-   ============================================================ */
-(function chronoHeroiconsMask() {
-  const SVG = {
-    sparkles: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/></svg>',
-    squares: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>',
-    book: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>',
-    clipboard: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75"/></svg>',
-    chart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>',
-    calc: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z"/></svg>',
-    badge: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>',
-    calendar: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>',
-    cap: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.26 10.147a60.436 60.436 0 00-.491 6.187A2.115 2.115 0 004.8 18.54a12.457 12.457 0 004.382 1.265c.985.084 1.98.13 2.98.13 1 0 1.995-.046 2.98-.13a12.456 12.456 0 004.382-1.265 2.115 2.115 0 001.031-2.206 60.436 60.436 0 00-.491-6.187m-1.455 0a48.667 48.667 0 00-2.5-.232c-1.07-.078-2.15-.12-3.24-.12-1.09 0-2.17.042-3.24.12a48.667 48.667 0 00-2.5.232m15.484 0l-6.746-1.54a1.125 1.125 0 00-.492 0l-6.746 1.54m15.484 0c.05.02.1.04.149.06M4.26 10.147L2.6 9.767a.75.75 0 01-.323-1.298L11.543 3.75a1.125 1.125 0 01.914 0l9.266 4.719a.75.75 0 01-.323 1.298l-1.66.38"/></svg>',
-    clock: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-    globe: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg>',
-    study: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"/></svg>',
-    flag: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/></svg>',
-    projects: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/></svg>',
-    habits: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>',
-    notes: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>',
-    resources: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/></svg>'
-  };
-
-  const RULES = [
-    ['dashboard', SVG.squares],
-    ['modules', SVG.book],
-    ['assessments', SVG.clipboard],
-    ['marks', SVG.chart],
-    ['grade calculator', SVG.calc],
-    ['exam eligibility', SVG.badge],
-    ['my calendar', SVG.calendar],
-    ['school calendar', SVG.cap],
-    ['countdowns', SVG.clock],
-    ['general', SVG.globe],
-    ['study plan', SVG.study],
-    ['goals', SVG.flag],
-    ['projects', SVG.projects],
-    ['habits', SVG.habits],
-    ['notes', SVG.notes],
-    ['resources', SVG.resources]
-  ];
-
-  const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
-
-  function applyMask(el, svg) {
-    const url = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-    el.style.fontSize = '0';
-    el.style.lineHeight = '0';
-    el.style.overflow = 'hidden';
-    el.style.width = '20px';
-    el.style.height = '20px';
-    el.style.display = 'inline-block';
-    el.style.backgroundColor = 'currentColor';
-    el.style.webkitMaskImage = url;
-    el.style.maskImage = url;
-    el.style.webkitMaskRepeat = 'no-repeat';
-    el.style.maskRepeat = 'no-repeat';
-    el.style.webkitMaskPosition = 'center';
-    el.style.maskPosition = 'center';
-    el.style.webkitMaskSize = 'contain';
-    el.style.maskSize = 'contain';
-    el.dataset.heroMask = '1';
-  }
-
-  let lastLog = 0;
-  function applyAll() {
-    let count = 0;
-    document.querySelectorAll('.nav-item').forEach(item => {
-      const text = (item.textContent || '').replace(EMOJI, '').toLowerCase().trim();
-      const icon = item.querySelector('.nav-icon');
       if (!icon) return;
 
-      let chosen = null;
-      for (const [needle, svg] of RULES) {
-        if (text.includes(needle)) { chosen = svg; break; }
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        if (EMOJI.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(EMOJI, '').trim();
+        EMOJI.lastIndex = 0;
       }
-      if (!chosen) return;
 
-      // Skip if already masked with same? We always reapply to survive re-renders
-      applyMask(icon, chosen);
-      count++;
+      const wrap = document.createElement('span');
+      wrap.innerHTML = svg(icon);
+      row.insertBefore(wrap.firstChild, row.firstChild);
     });
 
-    const crown = document.querySelector('.sidebar-logo .crown');
-    if (crown) applyMask(crown, SVG.sparkles);
-    const focus = document.querySelector('.golden-focus .icon');
-    if (focus) applyMask(focus, SVG.sparkles);
-
-    const now = Date.now();
-    if (count > 0 && now - lastLog > 3000) {
-      lastLog = now;
-      console.log('[HEROICON MASK] sidebar icons applied:', count);
+    const logo = document.querySelector('.sidebar-logo');
+    if (logo && !logo.querySelector('.chrono-hero-svg')) {
+      const crown = logo.querySelector('.crown') || logo;
+      const wrap = document.createElement('span');
+      wrap.innerHTML = svg(P.sparkles);
+      crown.appendChild(wrap.firstChild);
+    }
+    const focus = document.querySelector('.golden-focus');
+    if (focus && !focus.querySelector('.chrono-hero-svg')) {
+      const icon = focus.querySelector('.icon') || focus;
+      const wrap = document.createElement('span');
+      wrap.innerHTML = svg(P.sparkles);
+      icon.appendChild(wrap.firstChild);
     }
   }
 
-  applyAll();
-  setInterval(applyAll, 700);
-  new MutationObserver(applyAll).observe(document.body, { childList: true, subtree: true });
-})();
-/* ============================================================
-   PATCH #2B — Calendar top tabs Heroicons (text-matched)
-   ============================================================ */
-(function chronoTopTabsHeroicons() {
-  const P = {
-    week: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>',
-    calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
-    events: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/>',
-    modules: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
-    timetable: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>'
-  };
-
-  const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
-
-  function svg(path) {
-    return `<svg class="cal-tab-svg" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;flex-shrink:0;">${path}</svg>`;
-  }
-
-  function decorateTabs() {
-    const container = document.getElementById('view-school-calendar');
-    if (!container) return;
-
-    container.querySelectorAll('.toggle-btn, .cal-subnav-btn').forEach(btn => {
-      const clean = (btn.textContent || '').replace(EMOJI_RE, '').trim();
-      let icon = null;
-      if (clean === 'Week') icon = P.week;
-      else if (clean === 'Calendar') icon = P.calendar;
-      else if (clean === 'All Events' || clean === 'All events') icon = P.events;
-      else if (clean === 'Modules' || clean === 'Subjects') icon = P.modules;
-      else if (clean === 'Timetable') icon = P.timetable;
-
-      if (!icon) return;
-      // Replace innerHTML only if not already our svg
-      if (btn.querySelector('svg.cal-tab-svg') && !EMOJI_RE.test(btn.textContent || '')) return;
-      btn.innerHTML = `${svg(icon)}<span>${clean}</span>`;
-    });
-  }
-
-  decorateTabs();
-  setTimeout(decorateTabs, 200);
-  setTimeout(decorateTabs, 700);
-  setInterval(decorateTabs, 1000);
-})();
-/* ============================================================
-   PATCH #2C — Final bulletproof calendar tab Heroicons
-   ============================================================ */
-(function chronoTabsFinal() {
-  const P = {
-    week: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>',
-    calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
-    events: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/>',
-    modules: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>',
-    timetable: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>'
-  };
-
-  const EMOJI_CHARS = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu;
-
-  function cleanText(str) {
-    return (str || '').replace(EMOJI_CHARS, '').replace(/\s+/g, ' ').trim();
-  }
-
-  function svg(path) {
-    return '<svg class="cal-tab-svg" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;flex-shrink:0;">' + path + '</svg>';
-  }
-
-  function iconFor(label) {
-    if (label === 'Week') return P.week;
-    if (label === 'Calendar') return P.calendar;
-    if (label === 'All Events' || label === 'All events') return P.events;
-    if (label === 'Modules' || label === 'Subjects') return P.modules;
-    if (label === 'Timetable') return P.timetable;
-    return null;
-  }
-
-  function decorate() {
-    const container = document.getElementById('view-school-calendar');
-    if (!container) return;
-    const buttons = container.querySelectorAll('.toggle-btn, .cal-subnav-btn');
-    let changed = 0;
-    buttons.forEach(btn => {
-      if (btn.closest('.cal-subnav-tabs')) { btn.remove(); return; }
-      const label = cleanText(btn.textContent || '');
-      const path = iconFor(label);
-      if (!path) return;
-
-      const hasSvg = btn.querySelector('svg.cal-tab-svg');
-      const hasEmoji = EMOJI_CHARS.test(btn.textContent || '');
-      EMOJI_CHARS.lastIndex = 0;
-      if (hasSvg && !hasEmoji) return;
-
-      btn.innerHTML = svg(path) + '<span>' + label + '</span>';
-      changed++;
-    });
-    if (changed > 0) console.log('[TABS HEROICON] fixed:', changed);
-  }
-
-  decorate();
-  setTimeout(decorate, 150);
-  setTimeout(decorate, 500);
-  setTimeout(decorate, 1200);
-  setInterval(decorate, 800);
-  new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
+  runOnce();
+  setTimeout(runOnce, 400);
+  setTimeout(runOnce, 1200);
 })();
