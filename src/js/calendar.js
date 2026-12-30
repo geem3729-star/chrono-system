@@ -18,7 +18,7 @@ const weekCSS = `
   --cal-header-bg: #0a0a0a;
   --cal-today-col: rgba(59, 130, 246, 0.08);
   --cal-today-text: #ef4444;
-  --cal-blue: #1f5f8f;
+  --cal-blue: #141414;
   --cal-blue-text: #ffffff;
   --cal-input-bg: #0a0a0a;
   --cal-modal-bg: #141414;
@@ -40,7 +40,7 @@ body.light-mode {
   --cal-header-bg: #ffffff;
   --cal-today-col: #e8f3ff;
   --cal-today-text: #1d4ed8;
-  --cal-blue: #2b8fd9;
+  --cal-blue: #141414;
   --cal-blue-text: #ffffff;
   --cal-input-bg: #ffffff;
   --cal-modal-bg: #ffffff;
@@ -505,7 +505,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   right: 16px;
   width: 50px;
   height: 50px;
-  background: #2b8fd9;
+  background: #141414;
   color: #fff;
   border: none;
   border-radius: 16px;
@@ -690,7 +690,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   box-sizing: border-box;
 }
 .cal-modal-blue-header {
-  background: #2b8fd9;
+  background: #141414;
   color: #fff;
   display: flex;
   align-items: center;
@@ -752,7 +752,7 @@ body.light-mode .toggle-btn { color: #4b5563; }
   font-weight: 600;
   cursor: pointer;
 }
-.reminder-chip.active { background: #2b8fd9; border-color: #2b8fd9; color: #fff; }
+.reminder-chip.active { background: #141414; border-color: #2b8fd9; color: #fff; }
 
 .quick-pick-btn {
   display: block;
