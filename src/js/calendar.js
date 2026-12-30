@@ -2662,3 +2662,4 @@ window.editWeekEvent = function(title) {
   apply();
   setTimeout(apply, 500); // catches buttons rendered after load
 })();
+
