@@ -2900,3 +2900,77 @@ window.editWeekEvent = function(title) {
   document.addEventListener('click', () => setTimeout(sync, 30), true);
   setTimeout(sync, 200);
 })();
+
+/* ============================================================
+   MATCH WEEK TO TIMETABLE — bottom flush, single tab row, pill clear
+   ============================================================ */
+(function weekLikeTimetable() {
+  const css = document.createElement('style');
+  css.id = 'week-like-timetable-css';
+  css.textContent = `
+    @media (max-width: 900px) {
+      /* Put Week/Calendar + All Events/Modules/Timetable on ONE row */
+      #view-school-calendar .cal-main-topbar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 2px 0 4px 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #view-school-calendar .view-toggle {
+        flex-shrink: 0 !important;
+        padding: 2px !important;
+        border-radius: 8px !important;
+      }
+      #view-school-calendar .toggle-btn {
+        padding: 5px 8px !important;
+        font-size: 0.68rem !important;
+      }
+
+      /* panel flush to bottom of viewport (same as Timetable) */
+      #view-school-calendar .week-left-panel {
+        height: calc(100dvh - 105px) !important;
+        max-height: calc(100dvh - 105px) !important;
+      }
+      #view-school-calendar .week-grid-scroll-area {
+        flex: 1 1 0% !important;
+        max-height: none !important;
+        padding-bottom: 4px !important;
+      }
+
+      /* pending pill floats above the last event row, not on top of it */
+      #view-school-calendar .pending-pill-btn {
+        bottom: 14px !important;
+        background: rgba(0,0,0,0.85) !important;
+        border: 1px solid #ff8c00 !important;
+        color: #ff8c00 !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.5) !important;
+      }
+    }
+  `;
+  if (!document.getElementById('week-like-timetable-css')) {
+    document.head.appendChild(css);
+  }
+
+  function clearInline() {
+    const scroller = document.querySelector('#view-school-calendar .week-grid-scroll-area');
+    if (scroller) scroller.style.setProperty('max-height', 'none', 'important');
+    const panel = document.querySelector('#view-school-calendar .week-left-panel');
+    if (panel) {
+      panel.style.setProperty('height', 'calc(100dvh - 105px)', 'important');
+      panel.style.setProperty('max-height', 'calc(100dvh - 105px)', 'important');
+    }
+  }
+  clearInline();
+  setTimeout(clearInline, 200);
+  setTimeout(clearInline, 700);
+  setTimeout(clearInline, 1500);
+
+  const root = document.getElementById('view-school-calendar');
+  if (root) new MutationObserver(clearInline).observe(root, { childList: true, subtree: true });
+})();
