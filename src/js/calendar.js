@@ -2878,3 +2878,25 @@ window.editWeekEvent = function(title) {
     if (e.target.closest('button')) setTimeout(run, 60);
   }, true);
 })();
+/* ============================================================
+   FIX: hide School Calendar whenever it is NOT the active view
+   Stops it leaking under Countdowns / General / Study Plan / Goals
+   ============================================================ */
+(function stopSchoolCalendarLeak() {
+  function sync() {
+    const root = document.getElementById('view-school-calendar');
+    if (!root) return;
+    if (root.classList.contains('active')) {
+      root.style.setProperty('display', 'block', 'important');
+    } else {
+      root.style.setProperty('display', 'none', 'important');
+    }
+  }
+  sync();
+  const root = document.getElementById('view-school-calendar');
+  if (root) {
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
+  document.addEventListener('click', () => setTimeout(sync, 30), true);
+  setTimeout(sync, 200);
+})();
