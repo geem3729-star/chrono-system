@@ -1612,7 +1612,7 @@ function renderWeekViewInternal() {
                 <div class="week-left-panel">
                     <div class="week-header">
                         <div class="week-header-left">
-                            <button class="nav-arrow" id="btn-prev-week">&lsaquo;</button>
+                            <button class="nav-arrow" id="btn-prev-week">>Settings</button>
                             <div class="week-date-range">${dateRangeStr}</div>
                             <button class="nav-arrow" id="btn-next-week">&rsaquo;</button>
                         </div>
@@ -2118,7 +2118,7 @@ function renderAllEventsInternal() {
                             <p>All events</p>
                         </div>
                     </div>
-                    <button class="cal-subheader-btn" onclick="window.toggleEventsSearch()" title="Search">ðŸ”</button>
+                    <button class="cal-subheader-btn" onclick="window.toggleEventsSearch()" title="Search">Search</button>
                 </div>
 
                 <div id="eventsSearchBar" style="display:${calSearchOpen ? 'block' : 'none'};padding:8px 12px;border-bottom:1px solid var(--cal-border);">
@@ -2334,7 +2334,7 @@ function renderTimetableInternal() {
                             <p>Weekly recurring classes</p>
                         </div>
                     </div>
-                    <button class="cal-subheader-btn" title="Settings" onclick="showToast('Timetable reminders are saved per class')">âš™ï¸</button>
+                 <button class="cal-subheader-btn" title="Settings" onclick="showToast('Timetable reminders are saved per class')">Settings</button> 
                 </div>
 
                 <div class="tt-page-grid-wrap" id="ttScrollArea">
@@ -2663,3 +2663,143 @@ window.editWeekEvent = function(title) {
   setTimeout(apply, 500); // catches buttons rendered after load
 })();
 
+/* ============================================================
+   ALL SUBVIEWS FIX — Heroicons, no gap, no mojibake, Modules rename
+   ============================================================ */
+(function fixAllCalendarSubviews() {
+  const svg = (d) => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0">${d}</svg>`;
+  const I = {
+    week: svg('<path d="M9 4.5v15m6-15v15M3.75 5.25h16.5v13.5H3.75z"/>'),
+    cal: svg('<path d="M6.75 3v2.25M17.25 3v2.25M3 7.5h18M3.75 6h16.5v14.25H3.75z"/>'),
+    events: svg('<path d="M8.25 6.75h7.5M8.25 12h7.5m-7.5 5.25h7.5M3.75 4.5h16.5v15H3.75z"/>'),
+    modules: svg('<path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>'),
+    timetable: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    left: svg('<path d="M15.75 19.5L8.25 12l7.5-7.5"/>'),
+    right: svg('<path d="M8.25 4.5l7.5 7.5-7.5 7.5"/>'),
+    back: svg('<path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>'),
+    search: svg('<path d="M21 21l-5.2-5.2m0 0A7.5 7.5 0 105.2 5.2a7.5 7.5 0 0010.6 10.6z"/>'),
+    settings: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>')
+  };
+
+  function fix() {
+    const root = document.getElementById('view-school-calendar');
+    if (!root) return;
+
+    // 1) Kill gaps on all subviews (Week / All Events / Modules / Timetable)
+    root.style.setProperty('display', 'block', 'important');
+    root.style.setProperty('min-height', '0', 'important');
+    root.style.setProperty('height', 'auto', 'important');
+    root.style.setProperty('margin', '0', 'important');
+    root.style.setProperty('padding', '0', 'important');
+    root.style.setProperty('align-items', 'flex-start', 'important');
+    root.style.setProperty('justify-content', 'flex-start', 'important');
+
+    root.querySelectorAll('.cal-shell, .cal-list-page').forEach(el => {
+      el.style.setProperty('display', 'block', 'important');
+      el.style.setProperty('min-height', '0', 'important');
+      el.style.setProperty('height', 'auto', 'important');
+      el.style.setProperty('margin', '0', 'important');
+      el.style.setProperty('padding', '0', 'important');
+      el.style.setProperty('align-items', 'flex-start', 'important');
+      el.style.setProperty('justify-content', 'flex-start', 'important');
+      el.style.setProperty('width', '100%', 'important');
+      el.style.setProperty('max-width', '100%', 'important');
+    });
+
+    root.querySelectorAll('.cal-top-nav, .cal-main-topbar').forEach(el => {
+      el.style.setProperty('margin', '0', 'important');
+      el.style.setProperty('padding', '0 0 8px 0', 'important');
+      el.style.setProperty('display', 'flex', 'important');
+      el.style.setProperty('flex-wrap', 'wrap', 'important');
+      el.style.setProperty('align-items', 'center', 'important');
+      el.style.setProperty('justify-content', 'space-between', 'important');
+    });
+
+    root.querySelectorAll('.calendar-layout, .week-split-layout').forEach(el => {
+      el.style.setProperty('display', 'flex', 'important');
+      el.style.setProperty('flex-direction', window.innerWidth <= 900 ? 'column' : 'row', 'important');
+      el.style.setProperty('gap', '16px', 'important');
+      el.style.setProperty('width', '100%', 'important');
+      el.style.setProperty('max-width', '100%', 'important');
+      el.style.setProperty('margin', '0', 'important');
+      el.style.setProperty('padding', '0', 'important');
+      el.style.setProperty('align-items', window.innerWidth <= 900 ? 'stretch' : 'flex-start', 'important');
+      el.style.setProperty('justify-content', 'flex-start', 'important');
+      if (el.classList.contains('week-split-layout')) {
+        el.style.setProperty('height', window.innerWidth <= 900 ? 'auto' : 'calc(100vh - 170px)', 'important');
+      }
+    });
+
+    // 2) Text cleanup: mojibake + Subjects -> Modules
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || p.closest('svg') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())) {
+      let v = n.nodeValue;
+      if (!v) continue;
+      const old = v;
+      v = v.replace(/â€"/g, '-').replace(/â€“/g, '-').replace(/â€”/g, '-')
+           .replace(/â€¹/g, '').replace(/â€º/g, '')
+           .replace(/â†/g, '')
+           .replace(/ðŸ"/g, '')
+           .replace(/âš™ï¸ /g, '').replace(/âš™ï¸/g, '')
+           .replace(/&lsaquo;|&rsaquo;|&larr;/g, '');
+      v = v.replace(/Subjects/g, 'Modules').replace(/subjects/g, 'modules')
+           .replace(/New Subject/g, 'New Module').replace(/Edit Subject/g, 'Edit Module')
+           .replace(/Delete subject/g, 'Delete module').replace(/Subject code/g, 'Module code')
+           .replace(/\bsubject\b/g, 'module').replace(/\bSubject\b/g, 'Module');
+      if (v !== old) n.nodeValue = v;
+    }
+
+    // 3) Top tabs Heroicons
+    const tabMap = { 'Week': I.week, 'Calendar': I.cal, 'All Events': I.events, 'Modules': I.modules, 'Timetable': I.timetable };
+    root.querySelectorAll('.toggle-btn, .cal-subnav-btn').forEach(btn => {
+      if (btn.querySelector('svg')) return;
+      const label = (btn.textContent || '').replace(/[^\w\s]/g, '').trim();
+      const key = Object.keys(tabMap).find(k => label.toLowerCase() === k.toLowerCase());
+      if (!key) return;
+      btn.innerHTML = tabMap[key] + '<span>' + key + '</span>';
+      btn.style.setProperty('display', 'inline-flex', 'important');
+      btn.style.setProperty('align-items', 'center', 'important');
+      btn.style.setProperty('gap', '6px', 'important');
+    });
+
+    // 4) Arrows + subheader buttons Heroicons
+    root.querySelectorAll('.nav-arrow, .cal-nav-btn').forEach(btn => {
+      if (btn.querySelector('svg')) return;
+      const oc = (btn.getAttribute('onclick') || '').toLowerCase();
+      btn.innerHTML = oc.includes('-1') ? I.left : I.right;
+    });
+    root.querySelectorAll('.cal-subheader-btn').forEach(btn => {
+      if (btn.querySelector('svg')) return;
+      const oc = (btn.getAttribute('onclick') || '').toLowerCase();
+      const title = (btn.getAttribute('title') || '').toLowerCase();
+      const txt = (btn.textContent || '').toLowerCase();
+      if (oc.includes('goback') || title.includes('back') || txt.includes('â†')) btn.innerHTML = I.back;
+      else if (oc.includes('search') || title.includes('search') || txt.includes('ðÿ')) btn.innerHTML = I.search;
+      else if (title.includes('setting') || oc.includes('reminder') || oc.includes('timetable') || txt.includes('âš')) btn.innerHTML = I.settings;
+      btn.style.setProperty('display', 'inline-flex', 'important');
+      btn.style.setProperty('align-items', 'center', 'important');
+      btn.style.setProperty('justify-content', 'center', 'important');
+    });
+  }
+
+  let queued = false;
+  function run() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; fix(); });
+  }
+
+  run();
+  setTimeout(run, 200);
+  setTimeout(run, 800);
+  const root = document.getElementById('view-school-calendar');
+  if (root) new MutationObserver(run).observe(root, { childList: true, subtree: true });
+  window.addEventListener('resize', run);
+})();
