@@ -2803,3 +2803,78 @@ window.editWeekEvent = function(title) {
   if (root) new MutationObserver(run).observe(root, { childList: true, subtree: true });
   window.addEventListener('resize', run);
 })();
+
+/* ============================================================
+   PATCH #6 — force week arrows L/R + center the date range
+   ============================================================ */
+(function fixWeekArrowsAndCenter() {
+  const css = document.createElement('style');
+  css.id = 'fix-week-arrows-center-css';
+  css.textContent = `
+    #view-school-calendar .week-header {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+      padding: 10px 14px !important;
+      box-sizing: border-box !important;
+    }
+    #view-school-calendar .week-header-left {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 16px !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+    }
+    #view-school-calendar .week-date-range {
+      text-align: center !important;
+      min-width: 130px !important;
+      flex-shrink: 0 !important;
+      display: inline-block !important;
+      margin: 0 !important;
+    }
+    #view-school-calendar .nav-arrow {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 32px !important;
+      height: 32px !important;
+      flex-shrink: 0 !important;
+      font-size: 0 !important;
+    }
+    #view-school-calendar .nav-arrow svg {
+      width: 17px !important;
+      height: 17px !important;
+      stroke: currentColor !important;
+      fill: none !important;
+      display: block !important;
+    }
+  `;
+  if (!document.getElementById('fix-week-arrows-center-css')) {
+    document.head.appendChild(css);
+  }
+
+  const L = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;display:block;"><path d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>';
+  const R = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;display:block;"><path d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>';
+
+  function fixArrows() {
+    const prev = document.getElementById('btn-prev-week');
+    const next = document.getElementById('btn-next-week');
+    if (prev && !prev.querySelector('path[d="M15.75 19.5L8.25 12l7.5-7.5"]')) prev.innerHTML = L;
+    if (next && !next.querySelector('path[d="M8.25 4.5l7.5 7.5-7.5 7.5"]')) next.innerHTML = R;
+  }
+
+  function run() { fixArrows(); }
+
+  run();
+  setTimeout(run, 200);
+  setTimeout(run, 500);
+  setTimeout(run, 1000);
+
+  const root = document.getElementById('view-school-calendar');
+  if (root) new MutationObserver(run).observe(root, { childList: true, subtree: true });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button')) setTimeout(run, 60);
+  }, true);
+})();

@@ -4806,3 +4806,51 @@ body .logout-mini:hover {
   margin: 0 !important;
   overflow: hidden !important;
 }
+
+/* ============================================================
+   GAP FIX (same rule that fixed Month) — applied when School Calendar active
+   ============================================================ */
+
+/* collapse empty .content wrapper above School Calendar */
+.content:not(:has(.view.active)) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+}
+
+/* when School Calendar itself is active, also kill top spacing on its parents */
+body:has(#view-school-calendar.active) .content {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+}
+
+body:has(#view-school-calendar.active) .main-area {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* make sure the calendar shell starts flush under the topbar */
+#view-school-calendar,
+#view-school-calendar.active,
+#view-school-calendar .cal-shell,
+#view-school-calendar .cal-list-page,
+#view-school-calendar .cal-top-nav,
+#view-school-calendar .cal-main-topbar {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  min-height: 0 !important;
+}
